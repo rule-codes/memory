@@ -1,0 +1,8 @@
+description: "Non-null memory address wrappers with typed index integration for Swift."
+topics:
+  - primitives
+  - memory
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: atoms
