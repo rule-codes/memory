@@ -9,7 +9,7 @@ extension `Alignment rounding preserves fixed width contracts Tests` {
         @Test(arguments: Array(0..<8))
         func `every narrow signed and unsigned value follows mathematical rounding`(exponent: Int) throws {
             let magnitude = 1 << exponent
-            let alignment = try Memory.Alignment(magnitude)
+            let alignment = try Memory.Alignment.init(Cardinal(UInt(clamping: magnitude)))
             (Int(Int8.min)...Int(Int8.max)).forEach { value in
                 verify(Int8(value), alignment: alignment, magnitude: magnitude)
             }
@@ -21,7 +21,7 @@ extension `Alignment rounding preserves fixed width contracts Tests` {
         @Test(arguments: Array(0...(Int.bitWidth - 2)))
         func `wider boundaries report exactly the unrepresentable rounded values`(exponent: Int) throws {
             let magnitude = 1 << exponent
-            let alignment = try Memory.Alignment(magnitude)
+            let alignment = try Memory.Alignment.init(Cardinal(UInt(clamping: magnitude)))
             if exponent < 16 {
                 verifyBoundaries(Int16.self, alignment: alignment, magnitude: magnitude)
                 verifyBoundaries(UInt16.self, alignment: alignment, magnitude: magnitude)
@@ -57,7 +57,7 @@ extension `Alignment rounding preserves fixed width contracts Tests` {
                     processExitsWith: .failure,
                     observing: [\.standardErrorContent]
                 ) { [width = width as Int, reporting = reporting as Bool, signed = signed as Bool] in
-                    let alignment = try Memory.Alignment(1 << width)
+                    let alignment = try Memory.Alignment.init(Cardinal(UInt(clamping: 1 << width)))
                     switch width {
                     case 8:
                         if signed { round(Int8.zero, alignment: alignment, reporting: reporting) } else { round(UInt8.zero, alignment: alignment, reporting: reporting) }

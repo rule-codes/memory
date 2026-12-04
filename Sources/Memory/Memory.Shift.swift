@@ -1,5 +1,6 @@
 public import Bit
 public import Cardinal
+public import Index
 public import Tagged
 
 extension Memory {
@@ -14,21 +15,43 @@ extension Memory.Shift {
 
     @inlinable
     public var bits: UInt { rawValue.underlying.rawValue }
+
+    @available(*, deprecated, renamed: "bits")
+    @inlinable
+    public var bitCount: UInt { bits }
 }
 
 extension Memory.Shift {
 
     public static let limit: UInt8 = 63
+
+    @available(*, deprecated, renamed: "limit")
+    public static var maxValue: UInt8 { limit }
 }
 
 extension Memory.Shift {
 
     @inlinable
-    public init<Value: BinaryInteger>(_ value: Value) throws(Self.Error) {
-        guard value >= 0, value <= Self.limit else {
+    public init(_ count: Index<Bit>.Count) throws(Self.Error) {
+        let value = count.underlying.rawValue
+        guard value <= UInt(Self.limit) else {
             throw .outOfRange(value: Int(clamping: value), max: Self.limit)
         }
-        self.rawValue = Tagged(_unchecked: Cardinal(UInt(value)))
+        self.rawValue = count
+    }
+
+    @_disfavoredOverload
+    @available(*, deprecated, message: "rewrite: .init(Index<Bit>.Count(UInt(bitPattern: $0)))")
+    @inlinable
+    public init(_ value: Int) throws(Self.Error) {
+        try self.init(Index<Bit>.Count(UInt(bitPattern: value)))
+    }
+
+    @_disfavoredOverload
+    @available(*, deprecated, message: "rewrite: .init(Index<Bit>.Count(UInt($0)))")
+    @inlinable
+    public init(_ value: UInt8) throws(Self.Error) {
+        try self.init(Index<Bit>.Count(UInt(value)))
     }
 }
 

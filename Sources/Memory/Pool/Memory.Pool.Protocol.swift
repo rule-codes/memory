@@ -14,6 +14,14 @@ extension Memory.Pool {
     }
 }
 
+extension Memory.Pool.`Protocol` where Self: ~Copyable {
+
+    @available(*, deprecated, renamed: "allocate()")
+    public mutating func allocateSlot() throws(Memory.Pool.Error) -> Index::Index<Memory.Pool.Slot> {
+        try allocate()
+    }
+}
+
 extension Memory {
 
     public typealias Pooling = Memory.Pool.`Protocol`

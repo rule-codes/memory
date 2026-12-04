@@ -8,7 +8,7 @@ extension `Memory.Region Tests` {
     struct `Heap regions preserve aligned allocation ownership and typed borrow failures` {
         @Test(arguments: [1, 2, 4, 8, 16, 512, 4096])
         func `allocation satisfies its requested alignment`(_ magnitude: Int) throws {
-            let alignment = try Memory.Alignment(magnitude)
+            let alignment = try Memory.Alignment.init(Cardinal(UInt(clamping: magnitude)))
             let heap = Memory.Heap(byteCount: 37, alignment: alignment)
             #expect(alignment.isAligned(heap.base.bitPattern))
             #expect(heap.capacity == 37)
@@ -103,10 +103,10 @@ extension `Memory.Region Tests` {
             #expect(unsafe UnsafeRawPointer(address) == UnsafeRawPointer(pointer))
         }
 
-        @Test(arguments: [0, -1, 3, 6, Int.min, Int.max])
-        func `alignment rejects nonpositive values and nonpowers of two`(_ magnitude: Int) {
-            #expect(throws: Memory.Alignment.Error.notPowerOfTwo(magnitude)) {
-                _ = try Memory.Alignment(magnitude)
+        @Test(arguments: [0, 3, 6, UInt(Int.max), UInt.max])
+        func `alignment rejects zero and nonpowers of two`(_ magnitude: UInt) {
+            #expect(throws: Memory.Alignment.Error.notPowerOfTwo(Int(clamping: magnitude))) {
+                _ = try Memory.Alignment(Cardinal(magnitude))
             }
         }
 

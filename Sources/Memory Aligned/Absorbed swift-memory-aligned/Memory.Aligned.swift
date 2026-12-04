@@ -28,6 +28,9 @@
 
     extension Memory.Aligned {
 
+        @available(*, deprecated, renamed: "growth")
+        public var growthPolicy: Growth.Policy<Byte> { growth }
+
         public init(
             byteCount: Index<Byte>.Count,
             alignment: Memory.Alignment,
@@ -60,6 +63,15 @@
             self.growth = growth
         }
 
+        @available(*, deprecated, renamed: "init(byteCount:alignment:growth:)")
+        public init(
+            byteCount: Index<Byte>.Count,
+            alignment: Memory.Alignment,
+            growthPolicy: Growth.Policy<Byte>
+        ) throws(Self.Error) {
+            try self.init(byteCount: byteCount, alignment: alignment, growth: growthPolicy)
+        }
+
         public static func zeroed(
             byteCount: Index<Byte>.Count,
             alignment: Memory.Alignment,
@@ -72,6 +84,15 @@
             )
             unsafe buffer.bytePointer.initialize(repeating: Byte(bitPattern: 0), count: Int(bitPattern: byteCount))
             return buffer
+        }
+
+        @available(*, deprecated, renamed: "zeroed(byteCount:alignment:growth:)")
+        public static func zeroed(
+            byteCount: Index<Byte>.Count,
+            alignment: Memory.Alignment,
+            growthPolicy: Growth.Policy<Byte>
+        ) throws(Self.Error) -> Self {
+            try zeroed(byteCount: byteCount, alignment: alignment, growth: growthPolicy)
         }
     }
 
@@ -126,6 +147,14 @@
             return try body(span)
         }
 
+        @available(*, deprecated, renamed: "withSpan(_:)")
+        @inlinable
+        public func withRawSpan<R, E: Swift.Error>(
+            _ body: (Span.Raw) throws(E) -> R
+        ) throws(E) -> R {
+            try withSpan(body)
+        }
+
         @inlinable
         public mutating func withMutableSpan<R, E: Swift.Error>(
             _ body: (inout Span.Raw.Mutable) throws(E) -> R
@@ -135,6 +164,14 @@
                 byteCount: count
             )
             return try body(&span)
+        }
+
+        @available(*, deprecated, renamed: "withMutableSpan(_:)")
+        @inlinable
+        public mutating func withMutableRawSpan<R, E: Swift.Error>(
+            _ body: (inout Span.Raw.Mutable) throws(E) -> R
+        ) throws(E) -> R {
+            try withMutableSpan(body)
         }
     }
 
@@ -162,6 +199,15 @@
             @_lifetime(&self)
             mutating get {
                 unsafe Span<Byte>.Mutable(_unsafeStart: bytePointer, count: count)
+            }
+        }
+
+        @available(*, deprecated, renamed: "mutableSpan")
+        @inlinable
+        public var mutableBytes: Span<Byte>.Mutable {
+            @_lifetime(&self)
+            mutating get {
+                mutableSpan
             }
         }
 
@@ -221,6 +267,15 @@
             }
         }
 
+        @available(*, deprecated, message: "rewrite: copy(from: $0, at: Index<Byte>(Ordinal(UInt(bitPattern: $1))))")
+        @inlinable
+        public mutating func copy(
+            from source: Swift.Span<Byte>,
+            at offset: Int
+        ) {
+            copy(from: source, at: Index<Byte>(Ordinal(UInt(bitPattern: offset))))
+        }
+
         @inlinable
         public mutating func copy(
             from source: UnsafeRawBufferPointer,
@@ -234,6 +289,15 @@
                 unsafe destBase.advanced(by: offset)
                     .copyMemory(from: srcBase, byteCount: source.count)
             }
+        }
+
+        @available(*, deprecated, message: "rewrite: copy(from: $0, at: Index<Byte>(Ordinal(UInt(bitPattern: $1))))")
+        @inlinable
+        public mutating func copy(
+            from source: UnsafeRawBufferPointer,
+            at offset: Int
+        ) {
+            unsafe copy(from: source, at: Index<Byte>(Ordinal(UInt(bitPattern: offset))))
         }
     }
 
@@ -266,6 +330,12 @@
             let size = Int(bitPattern: count)
             precondition(offset <= size)
             zero(range: offset..<size)
+        }
+
+        @available(*, deprecated, message: "rewrite: zero(from: Index<Byte>(Ordinal(UInt(bitPattern: $0))))")
+        @inlinable
+        public mutating func zero(from offset: Int) {
+            zero(from: Index<Byte>(Ordinal(UInt(bitPattern: offset))))
         }
     }
 #endif

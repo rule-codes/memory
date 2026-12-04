@@ -33,7 +33,7 @@
         @inlinable
         package static var _alignment: Memory.Alignment {
             do {
-                return try Memory.Alignment(MemoryLayout<AnyObject?>.alignment)
+                return try Memory.Alignment(Cardinal(UInt(MemoryLayout<AnyObject?>.alignment)))
             } catch {
                 preconditionFailure("A type's alignment is a power of two")
             }

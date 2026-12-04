@@ -15,7 +15,7 @@
 
             case exhausted
 
-            case invalid(Memory.Map.Validation)
+            case invalid(Validation)
         }
     }
 

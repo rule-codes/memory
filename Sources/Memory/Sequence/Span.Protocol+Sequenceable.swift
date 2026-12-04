@@ -22,5 +22,11 @@
             let snapshot = span.withUnsafeBufferPointer { unsafe Array($0) }
             return Memory.Snapshot.Cursor(snapshot)
         }
+
+        @available(*, deprecated, renamed: "snapshot()")
+        @inlinable
+        public consuming func makeSnapshotIterator() -> Memory.Snapshot.Cursor<Element> {
+            snapshot()
+        }
     }
 #endif

@@ -1,6 +1,8 @@
 #if Carrier
     public import Cardinal
     public import Carrier
+    public import Index
+    public import Bit
     public import Tagged
 
     extension Memory.Shift: Carrier.`Protocol` {
@@ -14,6 +16,7 @@
             rawValue.underlying
         }
 
+        @_disfavoredOverload
         @inlinable
         public init(_ underlying: Cardinal) {
             precondition(
@@ -21,7 +24,7 @@
                 "Memory.Shift carrier value exceeds the supported shift range"
             )
             do {
-                self = try Self(UInt8(underlying.rawValue))
+                self = try Self(Index<Bit>.Count(underlying.rawValue))
             } catch {
                 preconditionFailure("Memory.Shift rejected a prevalidated carrier value")
             }

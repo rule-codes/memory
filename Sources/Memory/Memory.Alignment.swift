@@ -8,14 +8,24 @@ extension Memory {
 
 extension Memory.Alignment {
 
-    public init<Magnitude: BinaryInteger>(
-        _ magnitude: Magnitude
+    public init(
+        _ magnitude: Cardinal
     ) throws(Self.Error) {
-        guard magnitude > 0, magnitude & (magnitude - 1) == 0 else {
-            throw .notPowerOfTwo(Int(clamping: magnitude))
+        let value = magnitude.rawValue
+        guard value > 0, value & (value - 1) == 0 else {
+            throw .notPowerOfTwo(Int(clamping: value))
         }
 
-        self.shift = Memory.Shift(unchecked: UInt8(magnitude.trailingZeroBitCount))
+        self.shift = Memory.Shift(unchecked: UInt8(value.trailingZeroBitCount))
+    }
+
+    @_disfavoredOverload
+    @available(*, deprecated, message: "rewrite: .init(Cardinal(UInt(clamping: $0)))")
+    public init(
+        _ magnitude: Int
+    ) throws(Self.Error) {
+        guard magnitude > 0 else { throw .notPowerOfTwo(magnitude) }
+        try self.init(Cardinal(UInt(magnitude)))
     }
 }
 
@@ -104,6 +114,12 @@ extension Memory.Alignment {
         align(upReportingOverflow: value).partialValue
     }
 
+    @available(*, deprecated, renamed: "align(up:)")
+    @inlinable
+    public func alignUp<Scalar: FixedWidthInteger>(_ value: Scalar) -> Scalar {
+        align(up: value)
+    }
+
     @inlinable
     public func align<Scalar: FixedWidthInteger>(
         upReportingOverflow value: Scalar
@@ -113,10 +129,24 @@ extension Memory.Alignment {
         return (addition.partialValue & ~mask, addition.overflow)
     }
 
+    @available(*, deprecated, renamed: "align(upReportingOverflow:)")
+    @inlinable
+    public func alignUpReportingOverflow<Scalar: FixedWidthInteger>(
+        _ value: Scalar
+    ) -> (partialValue: Scalar, overflow: Bool) {
+        align(upReportingOverflow: value)
+    }
+
     @inlinable
     public func align<Scalar: FixedWidthInteger>(down value: Scalar) -> Scalar {
         let mask: Scalar = shift.mask()
         return value & ~mask
+    }
+
+    @available(*, deprecated, renamed: "align(down:)")
+    @inlinable
+    public func alignDown<Scalar: FixedWidthInteger>(_ value: Scalar) -> Scalar {
+        align(down: value)
     }
 }
 
@@ -139,10 +169,26 @@ extension Memory.Alignment {
         }
 
         @_disfavoredOverload
+        @available(*, deprecated, renamed: "align(up:)")
+        @inlinable
+        public func alignUp<C: Carrier.`Protocol`>(_ value: C) -> C
+        where C.Underlying: FixedWidthInteger {
+            align(up: value)
+        }
+
+        @_disfavoredOverload
         @inlinable
         public func align<C: Carrier.`Protocol`>(down value: C) -> C
         where C.Underlying: FixedWidthInteger {
             C(align(down: value.underlying))
+        }
+
+        @_disfavoredOverload
+        @available(*, deprecated, renamed: "align(down:)")
+        @inlinable
+        public func alignDown<C: Carrier.`Protocol`>(_ value: C) -> C
+        where C.Underlying: FixedWidthInteger {
+            align(down: value)
         }
     }
 #endif

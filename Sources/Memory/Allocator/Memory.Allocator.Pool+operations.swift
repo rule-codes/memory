@@ -126,6 +126,12 @@ extension Memory.Allocator.Pool where Resource: ~Copyable {
         return slot
     }
 
+    @available(*, deprecated, renamed: "allocate()")
+    @inlinable
+    public mutating func allocateSlot() throws(Error) -> Index<Slot> {
+        try allocate()
+    }
+
     @inlinable
     public mutating func deallocate(at slot: Index<Slot>) throws(Error) {
         let bitIndex = slot.retag(Bit.self)

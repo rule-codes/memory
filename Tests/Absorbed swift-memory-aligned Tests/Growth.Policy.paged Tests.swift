@@ -14,7 +14,7 @@
 
             @Test(arguments: [1, 2, 4, 16, 512, 4096])
             func `paged capacities round upward to the least aligned positive count`(_ magnitude: Int) throws {
-                let alignment = try Memory.Alignment(magnitude)
+                let alignment = try Memory.Alignment.init(Cardinal(UInt(clamping: magnitude)))
                 let policy = Policy.paged(alignment)
                 for value: UInt in [0, 1, UInt(magnitude), UInt(magnitude) + 1, UInt(magnitude) * 3 - 1] {
                     let capacity = try policy.capacity(from: .init(Cardinal(value)))
@@ -33,7 +33,7 @@
 
             @Test(arguments: [2, 4, 16, 512, 4096])
             func `paged growth accepts the last aligned capacity and rejects wrapping`(_ magnitude: Int) throws {
-                let alignment = try Memory.Alignment(magnitude)
+                let alignment = try Memory.Alignment.init(Cardinal(UInt(clamping: magnitude)))
                 let policy = Policy.paged(alignment)
                 let last = UInt.max - UInt(magnitude - 1)
                 let capacity = try policy.capacity(from: .init(Cardinal(last)))
