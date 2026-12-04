@@ -61,10 +61,13 @@ extension `Alignment rounding preserves fixed width contracts Tests` {
                     switch width {
                     case 8:
                         if signed { round(Int8.zero, alignment: alignment, reporting: reporting) } else { round(UInt8.zero, alignment: alignment, reporting: reporting) }
+
                     case 16:
                         if signed { round(Int16.zero, alignment: alignment, reporting: reporting) } else { round(UInt16.zero, alignment: alignment, reporting: reporting) }
+
                     case 32:
                         if signed { round(Int32.zero, alignment: alignment, reporting: reporting) } else { round(UInt32.zero, alignment: alignment, reporting: reporting) }
+
                     default: preconditionFailure("Unexpected carrier width")
                     }
                 }
