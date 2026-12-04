@@ -35,7 +35,7 @@ extension Memory.Shift {
     public init(_ count: Index<Bit>.Count) throws(Self.Error) {
         let value = count.underlying.rawValue
         guard value <= UInt(Self.limit) else {
-            throw .outOfRange(value: Int(clamping: value), max: Self.limit)
+            throw .outOfRange(value: Int(clamping: value), maximum: Self.limit)
         }
         self.rawValue = count
     }
@@ -123,7 +123,7 @@ extension Memory.Shift {
     ) throws(Self.Error) -> Self {
         let count = Int(bitPattern: bits)
         guard count < Carrier.bitWidth else {
-            throw .outOfRange(value: count, max: UInt8(Carrier.bitWidth - 1))
+            throw .outOfRange(value: count, maximum: UInt8(Carrier.bitWidth - 1))
         }
         return self
     }
