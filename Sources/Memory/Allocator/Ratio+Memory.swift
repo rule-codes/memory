@@ -1,4 +1,3 @@
-public import Memory
 public import Ratio
 
 extension Ratio where From: ~Copyable & ~Escapable, To == Memory {

@@ -1,6 +1,5 @@
 import Cardinal
 import Memory
-import Memory_Allocator_Protocol
 import Testing
 
 @Suite(.serialized)
@@ -45,7 +44,7 @@ extension `Memory.Allocatable Surface Tests`.Unit {
             byteCount: Memory.Address.Count(UInt(128)),
             alignment: .`8`
         )
-        let allocator = region.makeAllocator()
+        let allocator = region.allocator()
 
         #expect(allocator.capacity == Memory.Address.Count(UInt(128)))
         #expect(allocator.base == allocator.base)
@@ -73,14 +72,14 @@ extension `Memory.Allocatable Surface Tests`.`Edge Case` {
         var allocator = `Memory.Allocatable Surface Tests`.Region(
             byteCount: Memory.Address.Count(UInt(64)),
             alignment: .`16`
-        ).makeAllocator()
+        ).allocator()
         let address = allocator.allocate(count: Memory.Address.Count(UInt(32)), alignment: .`16`)
         #expect(Memory.Alignment.`16`.isAligned(address.bitPattern))
     }
 
     @Test func `passthrough traps when the base does not satisfy the requested alignment`() async {
         await #expect(processExitsWith: .failure) {
-            var allocator = `Memory.Allocatable Surface Tests`.Offset().makeAllocator()
+            var allocator = `Memory.Allocatable Surface Tests`.Offset().allocator()
             _ = allocator.allocate(count: Memory.Address.Count(UInt(8)), alignment: .`8`)
         }
     }

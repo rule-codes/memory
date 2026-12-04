@@ -13,9 +13,9 @@
                 guard let region else {
                     preconditionFailure("Memory.Map.span accessed after unmap")
                 }
-                let start = unsafe (region.base.pointer + Int(bitPattern: offsetDelta))
+                let start = unsafe (region.base.pointer + Int(bitPattern: offset))
                     .assumingMemoryBound(to: Byte.self)
-                let s = unsafe Swift::Span(_unsafeStart: start, count: Int(bitPattern: userLength))
+                let s = unsafe Swift::Span(_unsafeStart: start, count: Int(bitPattern: length))
                 return unsafe _overrideLifetime(s, borrowing: self)
             }
         }

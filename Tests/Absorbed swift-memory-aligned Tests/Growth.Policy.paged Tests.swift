@@ -1,8 +1,8 @@
-#if MemoryAligned
+#if Growth
     import Cardinal
     import Growth
     import Memory
-    import Memory_Aligned_Test_Support
+    import Memory_Aligned
     import Testing
 
     enum `Growth.Policy.Memory Tests` {}

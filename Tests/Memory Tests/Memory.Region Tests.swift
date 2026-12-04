@@ -28,7 +28,7 @@ extension `Memory.Region Tests` {
         func `taking an allocation transfers its bytes and capacity without freeing them`() {
             let heap = Memory.Heap(byteCount: 4, alignment: .byte)
             let address = heap.base
-            unsafe address.mutablePointer.storeBytes(of: UInt32(0x1234_5678), as: UInt32.self)
+            unsafe UnsafeMutableRawPointer(address).storeBytes(of: UInt32(0x1234_5678), as: UInt32.self)
             let region = unsafe heap.take()
             defer { unsafe region.base.deallocate() }
             #expect(unsafe Memory.Address(region.base) == address)
@@ -98,7 +98,6 @@ extension `Memory.Region Tests` {
             defer { unsafe pointer.deallocate() }
             let address = unsafe Memory.Address(pointer)
             #expect(address.bitPattern == UInt(bitPattern: pointer))
-            #expect(unsafe address.mutablePointer == pointer)
             #expect(unsafe address.pointer == UnsafeRawPointer(pointer))
             #expect(unsafe UnsafeMutableRawPointer(address) == pointer)
             #expect(unsafe UnsafeRawPointer(address) == UnsafeRawPointer(pointer))
@@ -115,8 +114,8 @@ extension `Memory.Region Tests` {
         func `rounding preserves aligned values and brackets ordinary values`() {
             let alignment = Memory.Alignment.`16`
             for value: UInt in 0..<256 {
-                let lower = alignment.alignDown(value)
-                let upper = alignment.alignUp(value)
+                let lower = alignment.align(down: value)
+                let upper = alignment.align(up: value)
                 #expect(lower <= value && value <= upper)
                 #expect(alignment.isAligned(lower) && alignment.isAligned(upper))
                 #expect(upper - lower < 32)
@@ -126,10 +125,10 @@ extension `Memory.Region Tests` {
         @Test
         func `rounding retains fixed width wrapping at the unsigned boundary`() {
             let alignment = Memory.Alignment.`16`
-            #expect(alignment.alignUp(UInt8.max) == 0)
-            #expect(alignment.alignDown(UInt8.max) == 240)
-            #expect(alignment.alignUp(Int8(-17)) == -16)
-            #expect(alignment.alignDown(Int8(-17)) == -32)
+            #expect(alignment.align(up: UInt8.max) == 0)
+            #expect(alignment.align(down: UInt8.max) == 240)
+            #expect(alignment.align(up: Int8(-17)) == -16)
+            #expect(alignment.align(down: Int8(-17)) == -32)
         }
     }
 }

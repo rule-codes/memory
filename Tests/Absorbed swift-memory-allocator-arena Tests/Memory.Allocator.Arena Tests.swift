@@ -55,7 +55,7 @@
                 #expect(result.bitPattern % UInt(alignmentMagnitude) == 0)
                 #expect(arena.allocated.underlying.rawValue == padding + 3)
                 #expect(arena.remaining.underlying.rawValue == 64 - padding - 3)
-                unsafe result.mutablePointer.initializeMemory(as: UInt8.self, repeating: 0xA5, count: 3)
+                unsafe UnsafeMutableRawPointer(result).initializeMemory(as: UInt8.self, repeating: 0xA5, count: 3)
                 #expect(unsafe result.pointer.load(as: UInt8.self) == 0xA5)
                 #expect(unsafe result.pointer.load(fromByteOffset: 2, as: UInt8.self) == 0xA5)
             }
@@ -81,7 +81,7 @@
                 let start = region.base.bitPattern
                 var arena = Memory.Allocator<OwnedSlice>.Arena(region)
                 let first = try arena.allocate(count: 3, alignment: .byte)
-                unsafe first.mutablePointer.storeBytes(of: UInt8(73), as: UInt8.self)
+                unsafe UnsafeMutableRawPointer(first).storeBytes(of: UInt8(73), as: UInt8.self)
 
                 #expect(
                     throws: Memory.Allocator<OwnedSlice>.Arena.Error.insufficientCapacity(

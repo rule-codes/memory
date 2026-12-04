@@ -41,13 +41,13 @@ extension `Alignment rounding preserves fixed width contracts Tests` {
             #expect(alignment.magnitude(as: Int8.self) == Int8.min)
             #expect(alignment.mask(as: Int8.self) == Int8.max)
 
-            let negative = alignment.alignUpReportingOverflow(Int8(-1))
+            let negative = alignment.align(upReportingOverflow: Int8(-1))
             #expect(negative.partialValue == 0)
             #expect(!negative.overflow)
-            let positive = alignment.alignUpReportingOverflow(Int8(1))
+            let positive = alignment.align(upReportingOverflow: Int8(1))
             #expect(positive.partialValue == Int8.min)
             #expect(positive.overflow)
-            #expect(alignment.alignUp(Int8(1)) == Int8.min)
+            #expect(alignment.align(up: Int8(1)) == Int8.min)
         }
 
         @Test(arguments: [8, 16, 32], [false, true])
@@ -92,12 +92,12 @@ private func verify<Value: FixedWidthInteger>(
     let remainder = (wide % modulus + modulus) % modulus
     let upper = wide + (modulus - remainder) % modulus
     let lower = wide - remainder
-    let result = alignment.alignUpReportingOverflow(value)
+    let result = alignment.align(upReportingOverflow: value)
 
     #expect(result.partialValue == Value(truncatingIfNeeded: upper))
     #expect(result.overflow == (upper > Int128(Value.max)))
-    #expect(alignment.alignUp(value) == result.partialValue)
-    #expect(alignment.alignDown(value) == Value(lower))
+    #expect(alignment.align(up: value) == result.partialValue)
+    #expect(alignment.align(down: value) == Value(lower))
     #expect(alignment.isAligned(value) == (remainder == 0))
     #expect(alignment.isAligned(result.partialValue))
 }
@@ -126,5 +126,5 @@ private func round<Value: FixedWidthInteger>(
     alignment: Memory.Alignment,
     reporting: Bool
 ) {
-    if reporting { _ = alignment.alignUpReportingOverflow(value) } else { _ = alignment.alignUp(value) }
+    if reporting { _ = alignment.align(upReportingOverflow: value) } else { _ = alignment.align(up: value) }
 }

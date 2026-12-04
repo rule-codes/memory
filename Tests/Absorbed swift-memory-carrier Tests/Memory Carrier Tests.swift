@@ -34,8 +34,8 @@
 
             #expect(alignment.isAligned(Integer(16)))
             #expect(!alignment.isAligned(Integer(10)))
-            #expect(alignment.alignUp(Integer(10)) == Integer(16))
-            #expect(alignment.alignDown(Integer(10)) == Integer(8))
+            #expect(alignment.align(up: Integer(10)) == Integer(16))
+            #expect(alignment.align(down: Integer(10)) == Integer(8))
         }
 
         @Test

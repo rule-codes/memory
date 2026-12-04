@@ -1,4 +1,4 @@
-#if MemoryAligned
+#if Growth
     public import Byte
     public import Growth
     public import Index
@@ -18,7 +18,7 @@
 
             public let alignment: Memory.Alignment
 
-            public let growthPolicy: Growth.Policy<Byte>
+            public let growth: Growth.Policy<Byte>
 
             deinit {
                 unsafe bytePointer.deallocate()
@@ -31,7 +31,7 @@
         public init(
             byteCount: Index<Byte>.Count,
             alignment: Memory.Alignment,
-            growthPolicy: Growth.Policy<Byte> = .doubling
+            growth: Growth.Policy<Byte> = .doubling
         ) throws(Self.Error) {
             let alignmentMagnitude: Int = alignment.magnitude()
 
@@ -43,7 +43,7 @@
                 unsafe self.bytePointer = raw.bindMemory(to: Byte.self, capacity: 1)
                 self.count = .zero
                 self.alignment = alignment
-                self.growthPolicy = growthPolicy
+                self.growth = growth
                 return
             }
 
@@ -57,18 +57,18 @@
 
             self.count = byteCount
             self.alignment = alignment
-            self.growthPolicy = growthPolicy
+            self.growth = growth
         }
 
         public static func zeroed(
             byteCount: Index<Byte>.Count,
             alignment: Memory.Alignment,
-            growthPolicy: Growth.Policy<Byte> = .doubling
+            growth: Growth.Policy<Byte> = .doubling
         ) throws(Self.Error) -> Self {
             let buffer = try Self(
                 byteCount: byteCount,
                 alignment: alignment,
-                growthPolicy: growthPolicy
+                growth: growth
             )
             unsafe buffer.bytePointer.initialize(repeating: Byte(bitPattern: 0), count: Int(bitPattern: byteCount))
             return buffer
@@ -114,19 +114,12 @@
             }
         }
 
-        @inlinable
-        public var mutableBytes: Span<Byte>.Mutable {
-            @_lifetime(&self)
-            mutating get {
-                unsafe Span<Byte>.Mutable(_unsafeStart: bytePointer, count: count)
-            }
-        }
     }
 
     extension Memory.Aligned {
 
         @inlinable
-        public func withRawSpan<R, E: Swift.Error>(
+        public func withSpan<R, E: Swift.Error>(
             _ body: (Span.Raw) throws(E) -> R
         ) throws(E) -> R {
             let span: Span.Raw = unsafe .init(_unsafeStart: UnsafeRawPointer(bytePointer), byteCount: count)
@@ -134,7 +127,7 @@
         }
 
         @inlinable
-        public mutating func withMutableRawSpan<R, E: Swift.Error>(
+        public mutating func withMutableSpan<R, E: Swift.Error>(
             _ body: (inout Span.Raw.Mutable) throws(E) -> R
         ) throws(E) -> R {
             var span: Span.Raw.Mutable = unsafe .init(
@@ -168,7 +161,7 @@
         public var mutableSpan: Span<Byte>.Mutable {
             @_lifetime(&self)
             mutating get {
-                mutableBytes
+                unsafe Span<Byte>.Mutable(_unsafeStart: bytePointer, count: count)
             }
         }
 
@@ -190,21 +183,21 @@
     }
 #endif
 
-#if MemoryAligned
+#if Growth
     public import Index
     import Ordinal
 
     extension Memory.Aligned {
 
         @inlinable
-        public subscript(index: Int) -> Byte {
+        public subscript(index: Index<Byte>) -> Byte {
             get {
-                precondition(index >= 0 && index < Int(bitPattern: count), "index out of bounds")
-                return unsafe bytePointer[index]
+                precondition(index < count, "index out of bounds")
+                return unsafe bytePointer[Int(bitPattern: index)]
             }
             set {
-                precondition(index >= 0 && index < Int(bitPattern: count), "index out of bounds")
-                unsafe bytePointer[index] = newValue
+                precondition(index < count, "index out of bounds")
+                unsafe bytePointer[Int(bitPattern: index)] = newValue
             }
         }
     }
@@ -214,9 +207,10 @@
         @inlinable
         public mutating func copy(
             from source: Swift.Span<Byte>,
-            at offset: Int = 0
+            at index: Index<Byte> = .zero
         ) {
-            precondition(offset >= 0 && offset + source.count <= Int(bitPattern: count))
+            let offset = Int(bitPattern: index)
+            precondition(offset + source.count <= Int(bitPattern: count))
             unsafe withUnsafeMutableBufferPointer { dest in
                 source.withUnsafeBufferPointer { src in
                     guard let destBase = dest.baseAddress else { return }
@@ -230,9 +224,10 @@
         @inlinable
         public mutating func copy(
             from source: UnsafeRawBufferPointer,
-            at offset: Int = 0
+            at index: Index<Byte> = .zero
         ) {
-            precondition(offset >= 0 && offset + source.count <= Int(bitPattern: count))
+            let offset = Int(bitPattern: index)
+            precondition(offset + source.count <= Int(bitPattern: count))
             unsafe withUnsafeMutableBytes { dest in
                 guard let destBase = dest.baseAddress else { return }
                 guard let srcBase = source.baseAddress else { return }
@@ -266,15 +261,16 @@
         }
 
         @inlinable
-        public mutating func zero(from offset: Int) {
+        public mutating func zero(from index: Index<Byte>) {
+            let offset = Int(bitPattern: index)
             let size = Int(bitPattern: count)
-            precondition(offset >= 0 && offset <= size)
+            precondition(offset <= size)
             zero(range: offset..<size)
         }
     }
 #endif
 
-#if MemoryAligned
+#if Growth
     public import Index
     import Ordinal
 

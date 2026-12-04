@@ -1,8 +1,4 @@
-internal import Cardinal
-import Index
 public import Memory
-public import Memory_Pool
-internal import Tagged
 
 extension Memory.Pool {
 
@@ -22,9 +18,9 @@ extension Memory.Pool {
             var slots: [Index<Memory.Pool.Slot>] = []
             while true {
                 do {
-                    let slot = try pool.allocateSlot()
+                    let slot = try pool.allocate()
                     if slots.contains(slot) {
-                        found.append("L1: allocateSlot handed out live slot \(slot) twice")
+                        found.append("L1: allocate handed out live slot \(slot) twice")
                     }
                     slots.append(slot)
                 } catch {
@@ -61,7 +57,7 @@ extension Memory.Pool {
             if let churn = slots.first {
                 do {
                     try pool.deallocate(at: churn)
-                    let reused = try pool.allocateSlot()
+                    let reused = try pool.allocate()
                     if reused != churn {
                         found.append("L1: exhausted pool reused \(reused) for freed slot \(churn)")
                     }

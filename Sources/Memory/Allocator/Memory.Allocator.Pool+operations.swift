@@ -3,9 +3,6 @@ public import Cardinal
 import Carrier
 public import Difference
 public import Index
-public import Memory
-public import Memory_Allocator
-public import Memory_Pool
 public import Ordinal
 import Property
 public import Ratio
@@ -30,7 +27,7 @@ extension Memory.Allocator.Pool where Resource: ~Copyable {
         let slotStride = {
             do {
                 return try Ratio<Slot, Memory>(
-                    numerator: UInt128(slotAlignment.alignUp(slotSize.underlying.rawValue))
+                    numerator: UInt128(slotAlignment.align(up: slotSize.underlying.rawValue))
                 )
             } catch {
                 preconditionFailure("A slot stride at least the minimum slot size is a valid ratio")
@@ -78,7 +75,7 @@ extension Memory.Allocator.Pool where Resource: ~Copyable {
                 preconditionFailure("A slot offset is representable as Int")
             }
         }()
-        return unsafe _base.mutablePointer.advanced(by: byteOffset)
+        return unsafe UnsafeMutableRawPointer(_base).advanced(by: byteOffset)
     }
 
     @inlinable
@@ -107,7 +104,7 @@ extension Memory.Allocator.Pool where Resource: ~Copyable {
 extension Memory.Allocator.Pool where Resource: ~Copyable {
 
     @inlinable
-    public mutating func allocateSlot() throws(Error) -> Index<Slot> {
+    public mutating func allocate() throws(Error) -> Index<Slot> {
 
         if _freeHead != _sentinel {
             let slot = _freeHead
@@ -147,11 +144,6 @@ extension Memory.Allocator.Pool where Resource: ~Copyable {
 extension Memory.Allocator.Pool where Resource: ~Copyable {
 
     @inlinable
-    public mutating func allocate() throws(Error) -> UnsafeMutableRawPointer {
-        unsafe try _pointer(at: allocateSlot())
-    }
-
-    @inlinable
     public mutating func deallocate(_ pointer: UnsafeMutableRawPointer) throws(Error) {
         guard let slot = unsafe index(for: pointer) else {
             throw .foreignPointer
@@ -179,7 +171,7 @@ extension Memory.Allocator.Pool where Resource: ~Copyable {
     @inlinable
     public func index(for pointer: UnsafeMutableRawPointer) -> Index<Slot>? {
 
-        let rawOffset = unsafe pointer - _base.mutablePointer
+        let rawOffset = unsafe pointer - UnsafeMutableRawPointer(_base)
         guard rawOffset >= 0 else { return nil }
 
         let byteCount = Memory.Address.Count(UInt(rawOffset))

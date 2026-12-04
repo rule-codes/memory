@@ -1,4 +1,4 @@
-#if MemoryAligned
+#if Growth
     public import Byte
     public import Growth
     public import Index
@@ -9,8 +9,9 @@
 
     extension Memory.Aligned {
 
+        /// Grows the region to at least `minimum` bytes and keeps its contents.
         @inlinable
-        public mutating func ensureCapacity(
+        public mutating func reserve(
             minimum: Index<Byte>.Count
         ) throws(Self.Error) {
             guard minimum > count else { return }
@@ -22,7 +23,7 @@
         }
 
         @inlinable
-        public mutating func ensureCapacity(
+        public mutating func reserve(
             __unchecked: Void = (),
             minimum: Index<Byte>.Count
         ) {
@@ -38,8 +39,9 @@
             }
         }
 
+        /// Replaces the region with one of at least `minimum` bytes. The contents are not kept.
         @inlinable
-        public mutating func reserveDiscardingContents(
+        public mutating func replace(
             minimum: Index<Byte>.Count
         ) throws(Self.Error) {
             guard minimum > count else { return }
@@ -53,7 +55,7 @@
         @usableFromInline
         internal func growthCapacity(minimum: Index<Byte>.Count) throws(Self.Error) -> Index<Byte>.Count {
             do throws(Growth.Policy<Byte>.Error) {
-                return Index<Byte>.Count.max(try growthPolicy.capacity(from: count), minimum)
+                return Index<Byte>.Count.max(try growth.capacity(from: count), minimum)
             } catch {
                 throw .growth(error)
             }
@@ -67,7 +69,7 @@
             var newRegion = try Memory.Aligned(
                 byteCount: newCapacity,
                 alignment: alignment,
-                growthPolicy: growthPolicy
+                growth: growth
             )
 
             if preserving {

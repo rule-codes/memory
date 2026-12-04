@@ -1,5 +1,3 @@
-public import Memory
-
 extension Memory {
 
     public struct Allocator<Resource: ~Copyable & Memory.Region>: ~Copyable {

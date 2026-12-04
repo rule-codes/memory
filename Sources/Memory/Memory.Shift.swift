@@ -13,29 +13,20 @@ extension Memory {
 extension Memory.Shift {
 
     @inlinable
-    public var bitCount: UInt { rawValue.underlying.rawValue }
+    public var bits: UInt { rawValue.underlying.rawValue }
 }
 
 extension Memory.Shift {
 
-    public static let maxValue: UInt8 = 63
+    public static let limit: UInt8 = 63
 }
 
 extension Memory.Shift {
 
     @inlinable
-    public init(_ value: Int) throws(Self.Error) {
-        guard value >= 0, value <= Int(Self.maxValue) else {
-            throw .outOfRange(value: value, max: Self.maxValue)
-        }
-
-        self.rawValue = Tagged(_unchecked: Cardinal(UInt(value)))
-    }
-
-    @inlinable
-    public init(_ value: UInt8) throws(Self.Error) {
-        guard value <= Self.maxValue else {
-            throw .outOfRange(value: Int(value), max: Self.maxValue)
+    public init<Value: BinaryInteger>(_ value: Value) throws(Self.Error) {
+        guard value >= 0, value <= Self.limit else {
+            throw .outOfRange(value: Int(clamping: value), max: Self.limit)
         }
         self.rawValue = Tagged(_unchecked: Cardinal(UInt(value)))
     }
@@ -45,7 +36,7 @@ extension Memory.Shift {
 
     @inlinable
     package init(unchecked value: UInt8) {
-        assert(value <= Self.maxValue, "Shift value out of range")
+        assert(value <= Self.limit, "Shift value out of range")
         self.rawValue = Tagged(_unchecked: Cardinal(UInt(value)))
     }
 }
@@ -83,10 +74,10 @@ extension Memory.Shift {
             _ = try validated(for: Carrier.self)
         } catch {
             preconditionFailure(
-                "Memory.Shift \(bitCount) exceeds \(Carrier.bitWidth)-bit carrier width"
+                "Memory.Shift \(bits) exceeds \(Carrier.bitWidth)-bit carrier width"
             )
         }
-        return Carrier(1) << Int(bitPattern: bitCount)
+        return Carrier(1) << Int(bitPattern: bits)
     }
 
     @inlinable
@@ -97,17 +88,17 @@ extension Memory.Shift {
             _ = try validated(for: Carrier.self)
         } catch {
             preconditionFailure(
-                "Memory.Shift \(bitCount) exceeds \(Carrier.bitWidth)-bit carrier width"
+                "Memory.Shift \(bits) exceeds \(Carrier.bitWidth)-bit carrier width"
             )
         }
-        return (Carrier(1) << Int(bitPattern: bitCount)) &- 1
+        return (Carrier(1) << Int(bitPattern: bits)) &- 1
     }
 
     @inlinable
     public func validated<Carrier: FixedWidthInteger>(
         for _: Carrier.Type
     ) throws(Self.Error) -> Self {
-        let count = Int(bitPattern: bitCount)
+        let count = Int(bitPattern: bits)
         guard count < Carrier.bitWidth else {
             throw .outOfRange(value: count, max: UInt8(Carrier.bitWidth - 1))
         }
@@ -119,14 +110,14 @@ extension Memory.Shift: Swift::Comparable {
 
     @inlinable
     public static func < (lhs: Memory.Shift, rhs: Memory.Shift) -> Bool {
-        lhs.bitCount < rhs.bitCount
+        lhs.bits < rhs.bits
     }
 }
 
 extension Memory.Shift: Swift::CustomStringConvertible {
 
     public var description: String {
-        "\(bitCount)"
+        "\(bits)"
     }
 }
 
@@ -134,11 +125,11 @@ extension Memory.Shift: Swift::Equatable, Swift::Hashable {
 
     @inlinable
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.bitCount == rhs.bitCount
+        lhs.bits == rhs.bits
     }
 
     @inlinable
     public func hash(into hasher: inout Hasher) {
-        hasher.combine(bitCount)
+        hasher.combine(bits)
     }
 }

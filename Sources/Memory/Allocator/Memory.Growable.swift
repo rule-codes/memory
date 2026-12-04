@@ -1,5 +1,3 @@
-public import Memory
-
 extension Memory {
 
     public protocol Growable: Memory.Region, ~Copyable {

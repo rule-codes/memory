@@ -1,7 +1,4 @@
 public import Cardinal
-public import Memory
-public import Memory_Allocator_Protocol
-public import Memory_Pool
 public import Ratio
 public import Tagged
 
@@ -21,7 +18,7 @@ extension Memory.Allocator.Pool: Memory.Allocator.`Protocol` where Resource: ~Co
             throw .alignmentExceedsSlot(requested: alignment, slot: _slotAlignment)
         }
 
-        let pointer = unsafe try allocate()
+        let pointer = unsafe try _pointer(at: allocate())
         return unsafe Memory.Address(pointer)
     }
 

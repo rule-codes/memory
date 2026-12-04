@@ -1,6 +1,5 @@
 #if MemoryAllocatorArena
     public import Memory
-    public import Memory_Allocator
 
     extension Memory.Allocator where Resource: ~Copyable {
 

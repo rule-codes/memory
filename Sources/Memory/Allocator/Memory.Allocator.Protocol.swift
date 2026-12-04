@@ -1,6 +1,3 @@
-public import Memory
-public import Memory_Allocator
-
 public protocol __MemoryAllocatorProtocol: ~Copyable {
 
     associatedtype Error: Swift.Error
@@ -20,4 +17,9 @@ public protocol __MemoryAllocatorProtocol: ~Copyable {
 extension Memory.Allocator where Resource: ~Copyable {
 
     public typealias `Protocol` = __MemoryAllocatorProtocol
+}
+
+extension Memory {
+
+    public typealias Allocating = __MemoryAllocatorProtocol
 }

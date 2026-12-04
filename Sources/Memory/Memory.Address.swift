@@ -7,7 +7,7 @@ extension Memory {
     public typealias Address = Tagged<Memory, Ordinal>
 }
 
-extension Tagged where Tag == Memory, Underlying == Ordinal {
+extension Memory.Address {
 
     @inlinable
     public init(_ pointer: UnsafeRawPointer) {
@@ -30,7 +30,7 @@ extension Tagged where Tag == Memory, Underlying == Ordinal {
     }
 }
 
-extension Tagged where Tag == Memory, Underlying == Ordinal {
+extension Memory.Address {
 
     @inlinable
     public init(_ pointer: UnsafeRawPointer?) throws(Self.Error) {
@@ -57,21 +57,13 @@ extension Tagged where Tag == Memory, Underlying == Ordinal {
     }
 }
 
-extension Tagged where Tag == Memory, Underlying == Ordinal {
+extension Memory.Address {
 
     @inlinable
     public var bitPattern: UInt { underlying.rawValue }
 }
 
-extension Tagged where Tag == Memory, Underlying == Ordinal {
-
-    @inlinable
-    public var mutablePointer: UnsafeMutableRawPointer {
-        guard let pointer = unsafe UnsafeMutableRawPointer(bitPattern: bitPattern) else {
-            preconditionFailure("the null address has no pointer representation")
-        }
-        return unsafe pointer
-    }
+extension Memory.Address {
 
     @inlinable
     public var pointer: UnsafeRawPointer {

@@ -1,4 +1,4 @@
-#if MemoryAligned
+#if Growth
     public import Byte
     public import Growth
 

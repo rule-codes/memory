@@ -1,7 +1,7 @@
 #if MemoryInline
     import Cardinal
+    import Memory
     import Memory_Allocator_Arena
-    import Memory_Allocator_Pool
     import Memory_Inline
     import Tagged
     import Testing
@@ -41,8 +41,8 @@
                 let cap = pool.capacity
                 #expect(cap.underlying.rawValue == 32)
 
-                let s0 = try pool.allocateSlot()
-                let s1 = try pool.allocateSlot()
+                let s0 = try pool.allocate()
+                let s1 = try pool.allocate()
                 unsafe pool.pointer(at: s0).storeBytes(of: 0xABCD, as: Int.self)
                 let read = unsafe pool.pointer(at: s0).load(as: Int.self)
                 #expect(read == 0xABCD)

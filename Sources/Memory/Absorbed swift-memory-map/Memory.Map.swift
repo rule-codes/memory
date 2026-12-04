@@ -7,10 +7,10 @@
             public var _region: Memory.Map.Region?
 
             @_spi(MemoryInternal)
-            public let _offsetDelta: Memory.Address.Count
+            public let _offset: Memory.Address.Count
 
             @_spi(MemoryInternal)
-            public let _userLength: Memory.Address.Count
+            public let _length: Memory.Address.Count
 
             @_spi(MemoryInternal)
             public var access: Access
@@ -27,8 +27,8 @@
 
             public init(
                 region: Memory.Map.Region?,
-                offsetDelta: Memory.Address.Count,
-                userLength: Memory.Address.Count,
+                offset: Memory.Address.Count,
+                length: Memory.Address.Count,
                 access: Access,
                 sharing: Sharing,
                 safety: Safety,
@@ -36,8 +36,8 @@
                 unmap: @escaping (Memory.Map.Region) -> Void
             ) {
                 self._region = region
-                self._offsetDelta = offsetDelta
-                self._userLength = userLength
+                self._offset = offset
+                self._length = length
                 self.access = access
                 self.sharing = sharing
                 self.safety = safety
@@ -56,8 +56,8 @@
 
         public var region: Memory.Map.Region? { _region }
 
-        public var offsetDelta: Memory.Address.Count { _offsetDelta }
+        public var offset: Memory.Address.Count { _offset }
 
-        public var userLength: Memory.Address.Count { _userLength }
+        public var length: Memory.Address.Count { _length }
     }
 #endif

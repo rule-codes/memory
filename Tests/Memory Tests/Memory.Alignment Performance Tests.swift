@@ -24,7 +24,7 @@ extension `Memory.Alignment Performance Tests` {
             let alignment: Memory.Alignment = .`16`
             var sum: UInt = 0
             for i: UInt in 0..<100_000 {
-                sum &+= alignment.alignUp(i)
+                sum &+= alignment.align(up: i)
             }
             _ = sum
         }
@@ -34,7 +34,7 @@ extension `Memory.Alignment Performance Tests` {
             let alignment: Memory.Alignment = .`4096`
             var sum: UInt = 0
             for i: UInt in 0..<100_000 {
-                sum &+= alignment.alignUp(i)
+                sum &+= alignment.align(up: i)
             }
             _ = sum
         }
@@ -44,7 +44,7 @@ extension `Memory.Alignment Performance Tests` {
             let alignment: Memory.Alignment = .`16`
             var sum: UInt = 0
             for i: UInt in 1...100_000 {
-                sum &+= alignment.alignDown(i)
+                sum &+= alignment.align(down: i)
             }
             _ = sum
         }

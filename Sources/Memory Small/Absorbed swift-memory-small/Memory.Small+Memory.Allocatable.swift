@@ -1,7 +1,6 @@
 #if MemorySmall
     public import Cardinal
     public import Memory
-    public import Memory_Allocator_Protocol
     public import Memory_Inline
     public import Tagged
 

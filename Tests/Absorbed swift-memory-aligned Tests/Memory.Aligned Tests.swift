@@ -1,6 +1,7 @@
-#if MemoryAligned
+#if Growth
     import Index
-    import Memory_Aligned_Test_Support
+    import Memory
+    import Memory_Aligned
     import Testing
 
     @Suite

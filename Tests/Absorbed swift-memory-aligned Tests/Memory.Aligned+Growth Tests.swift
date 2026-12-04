@@ -1,7 +1,8 @@
-#if MemoryAligned
+#if Growth
     import Growth
     import Index
-    import Memory_Aligned_Test_Support
+    import Memory
+    import Memory_Aligned
     import Testing
 
     enum `Memory.Aligned+Growth Tests` {}
@@ -13,14 +14,14 @@
             func `creates with initial capacity and grows on demand`() throws {
                 var region = try Memory.Aligned(byteCount: 8, alignment: try Memory.Alignment(8))
                 #expect(region.count >= Index<Byte>.Count(8))
-                try region.ensureCapacity(minimum: 64)
+                try region.reserve(minimum: 64)
                 #expect(region.count >= Index<Byte>.Count(64))
             }
 
             @Test
             func `round-trips bytes through mutable access after growth`() throws {
                 var region = try Memory.Aligned(byteCount: 4, alignment: try Memory.Alignment(8))
-                try region.ensureCapacity(minimum: 16)
+                try region.reserve(minimum: 16)
                 unsafe region.withUnsafeMutableBytes { bytes in
                     unsafe bytes[15] = 0xAB
                 }
@@ -35,7 +36,7 @@
                 unsafe region.withUnsafeMutableBytes { bytes in
                     (0..<4).forEach { i in unsafe bytes[i] = UInt8(i + 1) }
                 }
-                try region.ensureCapacity(minimum: 32)
+                try region.reserve(minimum: 32)
                 #expect(region.count >= Index<Byte>.Count(32))
                 unsafe region.withUnsafeBytes { bytes in
                     (0..<4).forEach { i in #expect(unsafe bytes[i] == UInt8(i + 1)) }
@@ -45,7 +46,7 @@
             @Test
             func `discarding reserve grows to the requested minimum`() throws {
                 var region = try Memory.Aligned(byteCount: 8, alignment: try Memory.Alignment(8))
-                try region.reserveDiscardingContents(minimum: 128)
+                try region.replace(minimum: 128)
                 #expect(region.count >= Index<Byte>.Count(128))
             }
 
@@ -55,7 +56,7 @@
                 var region = try Memory.Aligned(
                     byteCount: 3,
                     alignment: try Memory.Alignment(8),
-                    growthPolicy: policy
+                    growth: policy
                 )
                 unsafe region.withUnsafeMutableBytes { bytes in
                     (0..<3).forEach { i in unsafe bytes[i] = UInt8(i + 1) }
@@ -66,9 +67,9 @@
 
                 do throws(Memory.Aligned.Error) {
                     if discarding {
-                        try region.reserveDiscardingContents(minimum: 4)
+                        try region.replace(minimum: 4)
                     } else {
-                        try region.ensureCapacity(minimum: 4)
+                        try region.reserve(minimum: 4)
                     }
                     Issue.record("Inexact growth unexpectedly succeeded")
                 } catch {
@@ -87,7 +88,7 @@
                 var region = try Memory.Aligned.zeroed(
                     byteCount: 4,
                     alignment: try Memory.Alignment(8),
-                    growthPolicy: .custom { _ throws(Growth.Policy<Byte>.Error) in .one }
+                    growth: .custom { _ throws(Growth.Policy<Byte>.Error) in .one }
                 )
                 unsafe region.withUnsafeMutableBytes { bytes in
                     (0..<4).forEach { i in unsafe bytes[i] = UInt8(i + 5) }
@@ -98,9 +99,9 @@
 
                 do throws(Memory.Aligned.Error) {
                     if discarding {
-                        try region.reserveDiscardingContents(minimum: 5)
+                        try region.replace(minimum: 5)
                     } else {
-                        try region.ensureCapacity(minimum: 5)
+                        try region.reserve(minimum: 5)
                     }
                     Issue.record("Shrinking growth unexpectedly succeeded")
                 } catch {
@@ -122,7 +123,7 @@
                 var region = try Memory.Aligned.zeroed(
                     byteCount: 4,
                     alignment: try Memory.Alignment(8),
-                    growthPolicy: policy
+                    growth: policy
                 )
                 let address = unsafe region.withUnsafeBytes { bytes in
                     UInt(bitPattern: bytes.baseAddress)
@@ -130,9 +131,9 @@
 
                 for minimum: Index<Byte>.Count in [0, 3, 4] {
                     if discarding {
-                        try region.reserveDiscardingContents(minimum: minimum)
+                        try region.replace(minimum: minimum)
                     } else {
-                        try region.ensureCapacity(minimum: minimum)
+                        try region.reserve(minimum: minimum)
                     }
                 }
 

@@ -1,5 +1,5 @@
 #if MemoryInline
-    public import Memory_Allocator_Protocol
+    public import Memory
 
     extension Memory.Inline: Memory.Allocatable {}
 #endif

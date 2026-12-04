@@ -1,8 +1,6 @@
 public import Bit
 public import Cardinal
 public import Index
-import Memory
-import Memory_Allocator
 public import Ordinal
 public import Tagged
 

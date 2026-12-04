@@ -1,5 +1,5 @@
 #if Map
-    extension Memory.Map.Error {
+    extension Memory.Map {
 
         public enum Validation: Sendable, Equatable, Hashable {
 
@@ -11,7 +11,7 @@
         }
     }
 
-    extension Memory.Map.Error.Validation: CustomStringConvertible {
+    extension Memory.Map.Validation: CustomStringConvertible {
 
         public var description: Swift::String {
             switch self {

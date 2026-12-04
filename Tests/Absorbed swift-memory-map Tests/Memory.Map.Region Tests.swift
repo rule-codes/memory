@@ -40,8 +40,8 @@
                     base: unsafe Memory.Address(buffer.baseAddress!),
                     length: Memory.Address.Count(UInt(byteCount))
                 ),
-                offsetDelta: Memory.Address.Count(0),
-                userLength: Memory.Address.Count(UInt(byteCount)),
+                offset: Memory.Address.Count(0),
+                length: Memory.Address.Count(UInt(byteCount)),
                 access: [.read, .write],
                 sharing: .private,
                 safety: .unchecked,

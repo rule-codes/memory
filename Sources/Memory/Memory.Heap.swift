@@ -46,13 +46,6 @@ extension Memory.Heap {
 
     @unsafe
     @inlinable
-    public var unsafeBaseAddress: UnsafeRawPointer {
-
-        unsafe UnsafeRawPointer(_base)
-    }
-
-    @unsafe
-    @inlinable
     public borrowing func withUnsafeBytes<R: ~Copyable, E: Swift::Error>(
         _ body: (UnsafeRawBufferPointer) throws(E) -> R
     ) throws(E) -> R {

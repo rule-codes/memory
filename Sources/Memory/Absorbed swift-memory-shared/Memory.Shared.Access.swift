@@ -22,6 +22,6 @@
 
         public static let write = Self(read: false, write: true)
 
-        public static let readWrite = Self(read: true, write: true)
+        public static let both = Self(read: true, write: true)
     }
 #endif

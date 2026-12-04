@@ -1,5 +1,5 @@
 #if MemoryAllocatorArena
-    public import Memory_Allocator_Protocol
+    public import Memory
 
     extension Memory.Allocator.Arena: Memory.Allocator.`Protocol` where Resource: ~Copyable {
 
@@ -17,7 +17,7 @@
                 throw .insufficientCapacity(requested: count, available: .zero)
             }
 
-            let (alignedAddress, roundingOverflow) = alignment.alignUpReportingOverflow(currentAddress)
+            let (alignedAddress, roundingOverflow) = alignment.align(upReportingOverflow: currentAddress)
             guard !roundingOverflow,
                 let offset = Int(exactly: alignedAddress - start.bitPattern)
             else {
@@ -46,7 +46,7 @@
             cursor = endCursor
 
             return unsafe Memory.Address(
-                start.mutablePointer.advanced(
+                UnsafeMutableRawPointer(start).advanced(
                     by: offset
                 )
             )

@@ -17,7 +17,7 @@
         @inlinable
         public init(_ underlying: Cardinal) {
             precondition(
-                underlying.rawValue <= UInt(Self.maxValue),
+                underlying.rawValue <= UInt(Self.limit),
                 "Memory.Shift carrier value exceeds the supported shift range"
             )
             do {

@@ -8,11 +8,11 @@ extension Memory {
 
 extension Memory.Alignment {
 
-    public init(
-        _ magnitude: Int
+    public init<Magnitude: BinaryInteger>(
+        _ magnitude: Magnitude
     ) throws(Self.Error) {
         guard magnitude > 0, magnitude & (magnitude - 1) == 0 else {
-            throw .notPowerOfTwo(magnitude)
+            throw .notPowerOfTwo(Int(clamping: magnitude))
         }
 
         self.shift = Memory.Shift(unchecked: UInt8(magnitude.trailingZeroBitCount))
@@ -72,7 +72,7 @@ extension Memory.Alignment {
         for _: Carrier.Type
     ) throws(Self.Error) -> Self {
 
-        let shiftCount = Int(bitPattern: shift.bitCount)
+        let shiftCount = Int(bitPattern: shift.bits)
         guard shiftCount < Carrier.bitWidth else {
 
             throw .shiftExceedsBitWidth(shift: UInt8(shiftCount), bitWidth: Carrier.bitWidth)
@@ -100,13 +100,13 @@ extension Memory.Alignment {
     }
 
     @inlinable
-    public func alignUp<Scalar: FixedWidthInteger>(_ value: Scalar) -> Scalar {
-        alignUpReportingOverflow(value).partialValue
+    public func align<Scalar: FixedWidthInteger>(up value: Scalar) -> Scalar {
+        align(upReportingOverflow: value).partialValue
     }
 
     @inlinable
-    public func alignUpReportingOverflow<Scalar: FixedWidthInteger>(
-        _ value: Scalar
+    public func align<Scalar: FixedWidthInteger>(
+        upReportingOverflow value: Scalar
     ) -> (partialValue: Scalar, overflow: Bool) {
         let mask: Scalar = shift.mask()
         let addition = value.addingReportingOverflow(mask)
@@ -114,7 +114,7 @@ extension Memory.Alignment {
     }
 
     @inlinable
-    public func alignDown<Scalar: FixedWidthInteger>(_ value: Scalar) -> Scalar {
+    public func align<Scalar: FixedWidthInteger>(down value: Scalar) -> Scalar {
         let mask: Scalar = shift.mask()
         return value & ~mask
     }
@@ -133,16 +133,16 @@ extension Memory.Alignment {
 
         @_disfavoredOverload
         @inlinable
-        public func alignUp<C: Carrier.`Protocol`>(_ value: C) -> C
+        public func align<C: Carrier.`Protocol`>(up value: C) -> C
         where C.Underlying: FixedWidthInteger {
-            C(alignUp(value.underlying))
+            C(align(up: value.underlying))
         }
 
         @_disfavoredOverload
         @inlinable
-        public func alignDown<C: Carrier.`Protocol`>(_ value: C) -> C
+        public func align<C: Carrier.`Protocol`>(down value: C) -> C
         where C.Underlying: FixedWidthInteger {
-            C(alignDown(value.underlying))
+            C(align(down: value.underlying))
         }
     }
 #endif

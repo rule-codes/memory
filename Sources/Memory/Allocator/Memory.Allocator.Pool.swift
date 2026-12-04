@@ -1,8 +1,5 @@
 import Bit
 public import Index
-public import Memory
-public import Memory_Allocator
-public import Memory_Pool
 public import Ratio
 
 extension Memory.Allocator where Resource: ~Copyable {
