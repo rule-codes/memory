@@ -70,7 +70,7 @@ extension Memory.Allocator.Pool where Resource: ~Copyable {
         let slotStride = _slotStride
         let byteOffset = {
             do {
-                return try (Index<Slot>.Offset(fromZero: index) * slotStride).underlying.intValue()
+                return try Int((Index<Slot>.Offset(fromZero: index) * slotStride).underlying)
             } catch {
                 preconditionFailure("A slot offset is representable as Int")
             }

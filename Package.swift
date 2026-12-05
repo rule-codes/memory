@@ -141,7 +141,7 @@ let package = Package(
         .target(
             name: "Memory Foreign Test Support",
             dependencies: [
-                .product(name: "Span Test Support", package: "span"),
+                .product(name: "Span", package: "span"),
                 .target(name: "Memory Test Support", condition: .when(traits: ["Foreign"])),
                 .target(name: "Memory", condition: .when(traits: ["Foreign"])),
             ],
