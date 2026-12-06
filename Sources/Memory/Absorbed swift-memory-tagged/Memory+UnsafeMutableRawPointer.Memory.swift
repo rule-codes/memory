@@ -24,7 +24,7 @@
             unsafe base.initializeMemory(
                 as: type,
                 repeating: value,
-                count: Int(clamping: count.rawValue)
+                count: Int(clamping: count)
             )
         }
 
@@ -38,7 +38,7 @@
             unsafe base.initializeMemory(
                 as: type,
                 from: source,
-                count: Int(clamping: count.rawValue)
+                count: Int(clamping: count)
             )
         }
 
@@ -48,7 +48,7 @@
             to type: T.Type,
             capacity: Cardinal
         ) -> UnsafeMutablePointer<T> {
-            unsafe base.bindMemory(to: type, capacity: Int(clamping: capacity.rawValue))
+            unsafe base.bindMemory(to: type, capacity: Int(clamping: capacity))
         }
 
         @inlinable
@@ -58,7 +58,7 @@
         ) {
             unsafe base.copyMemory(
                 from: source,
-                byteCount: Int(clamping: count.underlying.rawValue)
+                byteCount: Int(clamping: count)
             )
         }
 

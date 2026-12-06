@@ -98,9 +98,7 @@
             )
 
             if preserving {
-                let bytesToCopy = Int(
-                    bitPattern: Index<Byte>.Count.min(count, newCapacity).underlying.rawValue
-                )
+                let bytesToCopy = Int(bitPattern: Index<Byte>.Count.min(count, newCapacity))
                 unsafe newRegion.withUnsafeMutableBytes { dest in
                     unsafe withUnsafeBytes { src in
                         unsafe dest.copyMemory(

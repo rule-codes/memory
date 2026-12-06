@@ -44,7 +44,7 @@
             ) throws {
                 let region = try OwnedSlice(offset: offset, length: 64)
                 let start = region.base.bitPattern
-                let alignment = try Memory.Alignment.init(Cardinal(UInt(clamping: alignmentMagnitude)))
+                let alignment = try Memory.Alignment(Cardinal(UInt(clamping: alignmentMagnitude)))
                 var arena = Memory.Allocator<OwnedSlice>.Arena(region)
 
                 let result = try arena.allocate(count: 3, alignment: alignment)

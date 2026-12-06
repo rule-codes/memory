@@ -13,7 +13,7 @@
         ) {
             unsafe self.init(
                 start: start,
-                count: Int(clamping: count.underlying.rawValue)
+                count: Int(clamping: count)
             )
         }
 
@@ -24,7 +24,7 @@
             alignment: Memory.Alignment
         ) -> Self {
             Self.allocate(
-                byteCount: Int(clamping: count.underlying.rawValue),
+                byteCount: Int(clamping: count),
                 alignment: alignment.magnitude()
             )
         }
@@ -34,10 +34,10 @@
             _ index: Memory.Address
         ) -> UInt8 {
             get {
-                unsafe self[Int(clamping: index.underlying.rawValue)]
+                unsafe self[Int(bitPattern: index)]
             }
             nonmutating set {
-                unsafe self[Int(clamping: index.underlying.rawValue)] = newValue
+                unsafe self[Int(bitPattern: index)] = newValue
             }
         }
 

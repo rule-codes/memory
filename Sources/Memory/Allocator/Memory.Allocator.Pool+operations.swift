@@ -27,7 +27,7 @@ extension Memory.Allocator.Pool where Resource: ~Copyable {
         let slotStride = {
             do {
                 return try Ratio<Slot, Memory>(
-                    numerator: UInt128(slotAlignment.align(up: slotSize.underlying.rawValue))
+                    numerator: UInt128(slotAlignment.align(up: UInt(bitPattern: Int(bitPattern: slotSize))))
                 )
             } catch {
                 preconditionFailure("A slot stride at least the minimum slot size is a valid ratio")

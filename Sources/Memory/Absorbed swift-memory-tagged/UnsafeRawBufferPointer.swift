@@ -13,7 +13,7 @@
         ) {
             unsafe self.init(
                 start: start,
-                count: Int(clamping: count.underlying.rawValue)
+                count: Int(clamping: count)
             )
         }
 
@@ -21,7 +21,7 @@
         public subscript(
             _ index: Memory.Address
         ) -> UInt8 {
-            unsafe self[Int(clamping: index.underlying.rawValue)]
+            unsafe self[Int(bitPattern: index)]
         }
     }
 #endif

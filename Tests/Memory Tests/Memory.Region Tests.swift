@@ -8,7 +8,7 @@ extension `Memory.Region Tests` {
     struct `Heap regions preserve aligned allocation ownership and typed borrow failures` {
         @Test(arguments: [1, 2, 4, 8, 16, 512, 4096])
         func `allocation satisfies its requested alignment`(_ magnitude: Int) throws {
-            let alignment = try Memory.Alignment.init(Cardinal(UInt(clamping: magnitude)))
+            let alignment = try Memory.Alignment(Cardinal(UInt(clamping: magnitude)))
             let heap = Memory.Heap(byteCount: 37, alignment: alignment)
             #expect(alignment.isAligned(heap.base.bitPattern))
             #expect(heap.capacity == 37)
@@ -54,7 +54,7 @@ extension `Memory.Region Tests` {
             let heap = Memory.Heap(byteCount: 8, alignment: .`8`)
             let original = heap.base
             #expect(throws: Failure.expected) {
-                try unsafe heap.withUnsafeBytes { _ throws(Failure) -> Void in
+                try unsafe heap.withUnsafeBytes { _ throws(Failure) in
                     throw .expected
                 }
             }

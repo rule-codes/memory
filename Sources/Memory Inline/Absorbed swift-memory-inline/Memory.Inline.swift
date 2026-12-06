@@ -27,9 +27,6 @@
 
     extension Memory.Inline {
 
-        // `_storage` is laid out like a byte array, but it follows the pointer-sized
-        // `_deinitWorkaround` field, so it sits at a pointer-aligned offset inside a
-        // pointer-aligned value: every `base` is aligned to a pointer.
         @inlinable
         package static var _alignment: Memory.Alignment {
             do {

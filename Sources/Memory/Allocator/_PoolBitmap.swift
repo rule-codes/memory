@@ -13,7 +13,7 @@ internal struct _PoolBitmap {
 
     @inlinable
     internal init(capacity: Tagged<Bit, Cardinal>) {
-        let bits = Int(bitPattern: capacity.underlying.rawValue)
+        let bits = Int(bitPattern: capacity)
         let count = (bits + UInt.bitWidth - 1) / UInt.bitWidth
         self.words = [UInt](repeating: 0, count: count)
     }
@@ -24,11 +24,11 @@ extension _PoolBitmap {
     @inlinable
     internal subscript(_ index: Index<Bit>) -> Bool {
         get {
-            let i = Int(bitPattern: index.ordinal.rawValue)
+            let i = Int(bitPattern: index)
             return words[i / UInt.bitWidth] & (1 << (i % UInt.bitWidth)) != 0
         }
         set {
-            let i = Int(bitPattern: index.ordinal.rawValue)
+            let i = Int(bitPattern: index)
             if newValue {
                 words[i / UInt.bitWidth] |= (1 << (i % UInt.bitWidth))
             } else {

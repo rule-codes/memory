@@ -60,7 +60,7 @@ extension Memory.Address {
 extension Memory.Address {
 
     @inlinable
-    public var bitPattern: UInt { underlying.rawValue }
+    public var bitPattern: UInt { UInt(bitPattern: Int(bitPattern: self)) }
 }
 
 extension Memory.Address {

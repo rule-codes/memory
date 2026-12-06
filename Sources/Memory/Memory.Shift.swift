@@ -14,7 +14,7 @@ extension Memory {
 extension Memory.Shift {
 
     @inlinable
-    public var bits: UInt { rawValue.underlying.rawValue }
+    public var bits: UInt { UInt(bitPattern: Int(bitPattern: rawValue)) }
 
     @available(*, deprecated, renamed: "bits")
     @inlinable

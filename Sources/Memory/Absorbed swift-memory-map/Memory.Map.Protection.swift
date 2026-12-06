@@ -12,7 +12,7 @@
 
             @inlinable
             public init(arrayLiteral elements: Self...) {
-                self.rawValue = elements.reduce(0) { $0 | $1.rawValue }
+                self = elements.reduce(Self(rawValue: 0)) { $0 | $1 }
             }
         }
     }

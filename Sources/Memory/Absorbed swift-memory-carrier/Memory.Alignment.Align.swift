@@ -21,12 +21,12 @@
         @inlinable
         public func up<C: Carrier.`Protocol`<Cardinal>>(_ value: C) -> C {
             let mask: UInt = base.shift.mask()
-            return C(Cardinal((value.underlying.rawValue &+ mask) & ~mask))
+            return C(Cardinal((UInt(bitPattern: Int(bitPattern: value)) &+ mask) & ~mask))
         }
 
         @inlinable
         public func down<C: Carrier.`Protocol`<Cardinal>>(_ value: C) -> C {
-            C(Cardinal(value.underlying.rawValue & ~base.shift.mask()))
+            C(Cardinal(UInt(bitPattern: Int(bitPattern: value)) & ~base.shift.mask()))
         }
     }
 #endif

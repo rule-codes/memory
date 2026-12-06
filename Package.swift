@@ -122,7 +122,8 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .target(name: "Memory"),
             ],
-            path: "Sources/Memory Inline"
+            path: "Sources/Memory Inline",
+            swiftSettings: [.enableExperimentalFeature("RawLayout")]
         ),
         .target(
             name: "Memory Allocator Arena",
@@ -288,7 +289,6 @@ for target in package.targets where ![.system, .binary, .plugin, .macro].contain
             .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
             .enableUpcomingFeature("InferIsolatedConformances"),
             .enableExperimentalFeature("Lifetimes"),
-            .enableExperimentalFeature("RawLayout"),
             .treatAllWarnings(as: .error),
         ]
 }

@@ -11,7 +11,7 @@
             let capacity = self.capacity
             let start = self.start
             let (currentAddress, addressOverflow) = start.bitPattern.addingReportingOverflow(
-                cursor.underlying.rawValue
+                UInt(bitPattern: Int(bitPattern: cursor))
             )
             guard !addressOverflow else {
                 throw .insufficientCapacity(requested: count, available: .zero)
@@ -26,18 +26,21 @@
 
             let alignedCursor = Memory.Address.Count(_unchecked: Cardinal(UInt(offset)))
 
-            guard let endCursor = try? alignedCursor.add.exact(count),
-                endCursor <= capacity
-            else {
+            let endCursor: Memory.Address.Count
+            do throws(Cardinal.Error) {
+                endCursor = try alignedCursor.add.exact(count)
+            } catch {
+                throw .insufficientCapacity(requested: count, available: .zero)
+            }
+            guard endCursor <= capacity else {
                 throw .insufficientCapacity(
                     requested: count,
-
-                    available: (try? capacity.subtract.exact(alignedCursor)) ?? .zero
+                    available: capacity.subtract.saturating(alignedCursor)
                 )
             }
 
             let (_, extentOverflow) = start.bitPattern.addingReportingOverflow(
-                endCursor.underlying.rawValue
+                UInt(bitPattern: Int(bitPattern: endCursor))
             )
             guard !extentOverflow else {
                 throw .insufficientCapacity(requested: count, available: .zero)
@@ -45,11 +48,7 @@
 
             cursor = endCursor
 
-            return unsafe Memory.Address(
-                UnsafeMutableRawPointer(start).advanced(
-                    by: offset
-                )
-            )
+            return Memory.Address(_unchecked: Ordinal(alignedAddress))
         }
 
         @inlinable

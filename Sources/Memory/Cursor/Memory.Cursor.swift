@@ -31,13 +31,11 @@
         @inlinable
         public mutating func next() -> Base.Element? {
             let span = base.span
-            guard let index = Int(exactly: position.underlying.rawValue),
+            guard let index = Int(exactly: position),
                 index < span.count
             else { return nil }
             defer {
-                position = Tagged(
-                    _unchecked: Ordinal(position.underlying.rawValue + 1)
-                )
+                position = position.successor.saturating()
             }
             return span[index]
         }

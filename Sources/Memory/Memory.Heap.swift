@@ -53,7 +53,7 @@ extension Memory.Heap {
         try unsafe body(
             unsafe UnsafeRawBufferPointer(
                 start: _base,
-                count: Int(bitPattern: _capacity.underlying.rawValue)
+                count: Int(bitPattern: _capacity)
             )
         )
     }

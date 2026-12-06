@@ -10,7 +10,7 @@
             alignment: Memory.Alignment
         ) -> Self {
             Self.allocate(
-                byteCount: Int(clamping: count.underlying.rawValue),
+                byteCount: Int(clamping: count),
                 alignment: alignment.magnitude()
             )
         }

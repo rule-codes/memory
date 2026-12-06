@@ -20,7 +20,7 @@
             unsafe base.moveInitializeMemory(
                 as: type,
                 from: source,
-                count: Int(clamping: count.rawValue)
+                count: Int(clamping: count)
             )
         }
     }

@@ -54,7 +54,7 @@ extension `Memory.Alignment Performance Tests` {
             let alignments: [Memory.Alignment] = [.`1`, .`2`, .`4`, .`8`, .`16`, .`4096`]
 
             var sum: UInt = 0
-            (0..<100_000).forEach { i in
+            for i in (0..<100_000) {
                 let alignment = alignments[i % alignments.count]
                 sum &+= alignment.mask(as: UInt.self)
             }
@@ -66,7 +66,7 @@ extension `Memory.Alignment Performance Tests` {
             let alignments: [Memory.Alignment] = [.`1`, .`2`, .`4`, .`8`, .`16`, .`4096`]
 
             var sum: UInt = 0
-            (0..<100_000).forEach { i in
+            for i in (0..<100_000) {
                 let alignment = alignments[i % alignments.count]
                 sum &+= alignment.magnitude(as: UInt.self)
             }
