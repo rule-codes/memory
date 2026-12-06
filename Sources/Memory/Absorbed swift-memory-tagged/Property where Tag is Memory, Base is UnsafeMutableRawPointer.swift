@@ -3,14 +3,6 @@
     public import Property
     public import Tagged
 
-    extension UnsafeMutableRawPointer {
-
-        @inlinable
-        public var memory: Property<Memory, Self> {
-            unsafe Property<Memory, Self>(self)
-        }
-    }
-
     extension Property
     where Tag == Memory, Base == UnsafeMutableRawPointer {
 

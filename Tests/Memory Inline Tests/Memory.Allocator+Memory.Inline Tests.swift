@@ -49,7 +49,7 @@
 
                 try pool.deallocate(at: s1)
                 var doubleFreed = false
-                do { try pool.deallocate(at: s1) } catch {
+                do throws(Memory.Pool.Error) { try pool.deallocate(at: s1) } catch {
                     if case .doubleFree = error { doubleFreed = true }
                 }
                 #expect(doubleFreed)

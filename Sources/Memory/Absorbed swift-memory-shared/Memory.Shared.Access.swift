@@ -23,8 +23,5 @@
         public static let write = Self(read: false, write: true)
 
         public static let both = Self(read: true, write: true)
-
-        @available(*, deprecated, renamed: "both")
-        public static var readWrite: Self { both }
     }
 #endif

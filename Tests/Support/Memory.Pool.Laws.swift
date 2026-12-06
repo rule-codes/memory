@@ -6,12 +6,13 @@ extension Memory.Pool {
 
         public static func violations<P: Memory.Pooling & ~Copyable>(
             makePool: () -> P,
-            expectedCapacity: Int
+            expectedCapacity: Memory.Pool.Count
         ) -> [String] {
             var found: [String] = []
             var pool = makePool()
+            let expected = Int(bitPattern: expectedCapacity)
 
-            if Int(bitPattern: pool.capacity.underlying.rawValue) != expectedCapacity {
+            if pool.capacity != expectedCapacity {
                 found.append("capacity: constructed \(expectedCapacity) but observes \(pool.capacity)")
             }
 
@@ -24,12 +25,12 @@ extension Memory.Pool {
                     }
                     slots.append(slot)
                 } catch {
-                    if slots.count != expectedCapacity {
+                    if slots.count != expected {
                         found.append("L4: exhausted after \(slots.count) of \(expectedCapacity) slots")
                     }
                     break
                 }
-                if slots.count > expectedCapacity {
+                if slots.count > expected {
                     found.append("L4: allocated past the constructed capacity")
                     break
                 }
@@ -55,7 +56,7 @@ extension Memory.Pool {
             }
 
             if let churn = slots.first {
-                do {
+                do throws(Memory.Pool.Error) {
                     try pool.deallocate(at: churn)
                     let reused = try pool.allocate()
                     if reused != churn {
@@ -78,7 +79,7 @@ extension Memory.Pool {
             }
 
             for slot in slots {
-                do {
+                do throws(Memory.Pool.Error) {
                     try pool.deallocate(at: slot)
                 } catch {
                     found.append("L4: deallocate of live slot \(slot) threw \(error)")

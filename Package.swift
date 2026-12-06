@@ -142,7 +142,6 @@ let package = Package(
         .target(
             name: "Memory Foreign Test Support",
             dependencies: [
-                .product(name: "Span", package: "span"),
                 .target(name: "Memory Test Support", condition: .when(traits: ["Foreign"])),
                 .target(name: "Memory", condition: .when(traits: ["Foreign"])),
             ],
@@ -154,9 +153,14 @@ let package = Package(
                 .target(name: "Memory"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Carrier", package: "carrier"),
+                .product(name: "Iterator", package: "iterator"),
                 .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Property", package: "property"),
                 .product(name: "Ratio", package: "ratio"),
+                .product(name: "Span", package: "span"),
                 .target(name: "Memory Test Support"),
+                .target(name: "Memory Foreign Test Support", condition: .when(traits: ["Foreign"])),
             ],
             path: "Tests/Memory Tests"
         ),
@@ -165,115 +169,46 @@ let package = Package(
             dependencies: [
                 .product(name: "Cardinal", package: "cardinal"),
                 .target(name: "Memory"),
+                .target(name: "Memory Allocation"),
                 .product(name: "Tagged", package: "tagged"),
             ]
         ),
         .testTarget(
-            name: "Absorbed Memory Sequence Tests",
-            dependencies: [
-                .product(name: "Span", package: "span"),
-                .target(name: "Memory", condition: .when(traits: ["Sequence"])),
-            ],
-            path: "Tests/Absorbed Memory Sequence Tests"
-        ),
-        .testTarget(
-            name: "Absorbed Owned Memory Cursor Tests",
-            dependencies: [
-                .product(name: "Iterator", package: "iterator"),
-                .product(name: "Span", package: "span"),
-                .target(name: "Memory", condition: .when(traits: ["Cursor", "Sequence"])),
-            ],
-            path: "Tests/Absorbed Owned Memory Cursor Tests"
-        ),
-        .testTarget(
-            name: "Absorbed swift-memory-foreign Tests",
-            dependencies: [
-                .target(name: "Memory Foreign Test Support", condition: .when(traits: ["Foreign"])),
-                .target(name: "Memory", condition: .when(traits: ["Foreign"])),
-            ],
-            path: "Tests/Absorbed swift-memory-foreign Tests"
-        ),
-        .testTarget(
-            name: "Absorbed swift-memory-map Tests",
-            dependencies: [
-                .target(name: "Memory", condition: .when(traits: ["Map"]))
-            ],
-            path: "Tests/Absorbed swift-memory-map Tests"
-        ),
-        .testTarget(
-            name: "Absorbed swift-memory-shared Tests",
-            dependencies: [
-                .target(name: "Memory", condition: .when(traits: ["Shared"]))
-            ],
-            path: "Tests/Absorbed swift-memory-shared Tests"
-        ),
-        .testTarget(
-            name: "Absorbed swift-memory-lock Tests",
-            dependencies: [
-                .target(name: "Memory", condition: .when(traits: ["Lock", "Map"]))
-            ],
-            path: "Tests/Absorbed swift-memory-lock Tests"
-        ),
-        .testTarget(
-            name: "Absorbed swift-memory-tagged Tests",
-            dependencies: [
-                .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Tagged", package: "tagged"),
-                .target(name: "Memory", condition: .when(traits: ["TaggedMemory"])),
-            ],
-            path: "Tests/Absorbed swift-memory-tagged Tests"
-        ),
-        .testTarget(
-            name: "Absorbed swift-memory-carrier Tests",
-            dependencies: [
-                .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Carrier", package: "carrier"),
-                .product(name: "Property", package: "property"),
-                .target(name: "Memory", condition: .when(traits: ["Carrier"])),
-            ],
-            path: "Tests/Absorbed swift-memory-carrier Tests"
-        ),
-        .testTarget(
-            name: "Absorbed swift-memory-aligned Tests",
+            name: "Memory Aligned Tests",
             dependencies: [
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Growth", package: "growth"),
                 .product(name: "Index", package: "index"),
                 .target(name: "Memory"),
-                .target(name: "Memory Aligned", condition: .when(traits: ["Growth"])),
-            ],
-            path: "Tests/Absorbed swift-memory-aligned Tests"
+                .target(name: "Memory Aligned"),
+            ]
         ),
         .testTarget(
-            name: "Absorbed swift-memory-small Tests",
+            name: "Memory Small Tests",
             dependencies: [
                 .product(name: "Cardinal", package: "cardinal"),
                 .target(name: "Memory"),
                 .product(name: "Tagged", package: "tagged"),
                 .target(name: "Memory Inline", condition: .when(traits: ["MemorySmall"])),
-                .target(name: "Memory Small", condition: .when(traits: ["MemorySmall"])),
-            ],
-            path: "Tests/Absorbed swift-memory-small Tests"
+                .target(name: "Memory Small"),
+            ]
         ),
         .testTarget(
-            name: "Absorbed swift-memory-inline Tests",
+            name: "Memory Inline Tests",
             dependencies: [
                 .product(name: "Cardinal", package: "cardinal"),
                 .target(name: "Memory"),
                 .product(name: "Tagged", package: "tagged"),
-                .target(name: "Memory Allocator Arena", condition: .when(traits: ["MemoryInline", "MemorySmall"])),
-                .target(name: "Memory Inline", condition: .when(traits: ["MemoryInline", "MemorySmall"])),
-            ],
-            path: "Tests/Absorbed swift-memory-inline Tests"
+                .target(name: "Memory Allocator Arena", condition: .when(traits: ["MemoryInline"])),
+                .target(name: "Memory Inline"),
+            ]
         ),
         .testTarget(
-            name: "Absorbed swift-memory-allocator-arena Tests",
+            name: "Memory Allocator Arena Tests",
             dependencies: [
                 .target(name: "Memory"),
-                .target(name: "Memory Allocator Arena", condition: .when(traits: ["MemoryAllocatorArena", "MemoryInline", "MemorySmall"])),
-            ],
-            path: "Tests/Absorbed swift-memory-allocator-arena Tests"
+                .target(name: "Memory Allocator Arena"),
+            ]
         ),
     ],
     swiftLanguageModes: [.v6]

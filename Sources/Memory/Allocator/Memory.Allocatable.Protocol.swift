@@ -9,12 +9,6 @@ extension __MemoryAllocatableProtocol where Self: ~Copyable {
     public consuming func allocator() -> Memory.Allocator<Self> {
         Memory.Allocator(self)
     }
-
-    @available(*, deprecated, renamed: "allocator()")
-    @inlinable
-    public consuming func makeAllocator() -> Memory.Allocator<Self> {
-        allocator()
-    }
 }
 
 extension Memory {

@@ -42,5 +42,5 @@
         }
     }
 
-    extension Memory.Allocator.Arena: @unchecked Sendable where Resource: ~Copyable & Sendable {}
+    extension Memory.Allocator.Arena: Sendable where Resource: ~Copyable & Sendable {}
 #endif

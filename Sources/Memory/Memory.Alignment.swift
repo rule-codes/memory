@@ -1,3 +1,5 @@
+public import Tagged
+
 extension Memory {
 
     public struct Alignment: Sendable, Equatable, Hashable {
@@ -129,24 +131,10 @@ extension Memory.Alignment {
         return (addition.partialValue & ~mask, addition.overflow)
     }
 
-    @available(*, deprecated, renamed: "align(upReportingOverflow:)")
-    @inlinable
-    public func alignUpReportingOverflow<Scalar: FixedWidthInteger>(
-        _ value: Scalar
-    ) -> (partialValue: Scalar, overflow: Bool) {
-        align(upReportingOverflow: value)
-    }
-
     @inlinable
     public func align<Scalar: FixedWidthInteger>(down value: Scalar) -> Scalar {
         let mask: Scalar = shift.mask()
         return value & ~mask
-    }
-
-    @available(*, deprecated, renamed: "align(down:)")
-    @inlinable
-    public func alignDown<Scalar: FixedWidthInteger>(_ value: Scalar) -> Scalar {
-        align(down: value)
     }
 }
 
@@ -169,26 +157,10 @@ extension Memory.Alignment {
         }
 
         @_disfavoredOverload
-        @available(*, deprecated, renamed: "align(up:)")
-        @inlinable
-        public func alignUp<C: Carrier.`Protocol`>(_ value: C) -> C
-        where C.Underlying: FixedWidthInteger {
-            align(up: value)
-        }
-
-        @_disfavoredOverload
         @inlinable
         public func align<C: Carrier.`Protocol`>(down value: C) -> C
         where C.Underlying: FixedWidthInteger {
             C(align(down: value.underlying))
-        }
-
-        @_disfavoredOverload
-        @available(*, deprecated, renamed: "align(down:)")
-        @inlinable
-        public func alignDown<C: Carrier.`Protocol`>(_ value: C) -> C
-        where C.Underlying: FixedWidthInteger {
-            align(down: value)
         }
     }
 #endif
@@ -204,5 +176,18 @@ extension Memory.Alignment: Swift::CustomStringConvertible {
 
     public var description: String {
         "\(magnitude() as Int)"
+    }
+}
+
+extension Memory.Alignment {
+
+    @_disfavoredOverload
+    @inlinable
+    public init(_ pageSize: Memory.Page.Size) {
+        do throws(Memory.Alignment.Error) {
+            self = try Memory.Alignment(pageSize.underlying)
+        } catch {
+            preconditionFailure("a page size is a valid alignment: \(error)")
+        }
     }
 }

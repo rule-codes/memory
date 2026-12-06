@@ -11,7 +11,7 @@
         init(_ values: [Int]) {
             let p = UnsafeMutablePointer<Int>.allocate(capacity: values.count)
             for (i, v) in values.enumerated() { unsafe (p + i).initialize(to: v) }
-            unsafe (self.pointer = UnsafePointer(p))
+            unsafe self.pointer = UnsafePointer(p)
             self.count = values.count
         }
 
@@ -38,14 +38,16 @@
 
     extension FixtureRegion: Sequenceable {}
 
-    @Suite
-    struct `Span.Protocol Sequenceable Tests` {
-        @Suite struct Unit {}
-        @Suite struct `Edge Case` {}
-        @Suite struct Integration {}
+    extension FixtureRegion {
+        @Suite
+        struct Test {
+            @Suite struct Unit {}
+            @Suite struct `Edge Case` {}
+            @Suite struct Integration {}
+        }
     }
 
-    extension `Span.Protocol Sequenceable Tests`.Unit {
+    extension FixtureRegion.Test.Unit {
         @Test
         func `iterates contiguous`() {
             var collected: [Int] = []
@@ -58,7 +60,7 @@
         }
     }
 
-    extension `Span.Protocol Sequenceable Tests`.`Edge Case` {
+    extension FixtureRegion.Test.`Edge Case` {
         @Test
         func `iterates empty`() {
             var collected: [Int] = []

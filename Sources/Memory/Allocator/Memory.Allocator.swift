@@ -21,4 +21,4 @@ extension Memory.Allocator: Memory.Region where Resource: ~Copyable {
     public var capacity: Memory.Address.Count { resource.capacity }
 }
 
-extension Memory.Allocator: @unchecked Sendable where Resource: ~Copyable & Sendable {}
+extension Memory.Allocator: Sendable where Resource: ~Copyable & Sendable {}

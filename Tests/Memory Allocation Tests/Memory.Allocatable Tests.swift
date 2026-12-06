@@ -2,37 +2,41 @@ import Cardinal
 import Memory
 import Testing
 
-@Suite(.serialized)
-struct `Memory.Allocatable Surface Tests` {
-    @Suite struct Unit {}
-    @Suite struct `Edge Case` {}
-    @Suite struct Integration {}
+enum `Memory.Allocatable Tests` {}
 
-    @safe
-    struct Region: Memory.Growable, Memory.Allocatable, ~Copyable {
-        let pointer: UnsafeMutableRawPointer
+extension `Memory.Allocatable Tests` {
+    @Suite(.serialized)
+    struct Surface {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+        @Suite struct Integration {}
 
-        let byteCount: Int
+        @safe
+        struct Region: Memory.Growable, Memory.Allocatable, ~Copyable {
+            let pointer: UnsafeMutableRawPointer
 
-        init(byteCount: Memory.Address.Count, alignment: Memory.Alignment) {
-            let count = Int(bitPattern: byteCount)
-            self.byteCount = count
-            unsafe self.pointer = UnsafeMutableRawPointer.allocate(
-                byteCount: count,
-                alignment: alignment.magnitude(as: Int.self)
-            )
+            let byteCount: Int
+
+            init(byteCount: Memory.Address.Count, alignment: Memory.Alignment) {
+                let count = Int(bitPattern: byteCount)
+                self.byteCount = count
+                unsafe self.pointer = UnsafeMutableRawPointer.allocate(
+                    byteCount: count,
+                    alignment: alignment.magnitude(as: Int.self)
+                )
+            }
+
+            var base: Memory.Address { unsafe Memory.Address(pointer) }
+            var capacity: Memory.Address.Count { Memory.Address.Count(UInt(byteCount)) }
+
+            deinit { unsafe pointer.deallocate() }
         }
-
-        var base: Memory.Address { unsafe Memory.Address(pointer) }
-        var capacity: Memory.Address.Count { Memory.Address.Count(UInt(byteCount)) }
-
-        deinit { unsafe pointer.deallocate() }
     }
 }
 
-extension `Memory.Allocatable Surface Tests`.Unit {
+extension `Memory.Allocatable Tests`.Surface.Unit {
     @Test func `growable constructs to the requested byte count`() {
-        let region = `Memory.Allocatable Surface Tests`.Region(
+        let region = `Memory.Allocatable Tests`.Surface.Region(
             byteCount: Memory.Address.Count(UInt(256)),
             alignment: .`8`
         )
@@ -40,7 +44,7 @@ extension `Memory.Allocatable Surface Tests`.Unit {
     }
 
     @Test func `adopt role vends a passthrough over the whole region`() {
-        let region = `Memory.Allocatable Surface Tests`.Region(
+        let region = `Memory.Allocatable Tests`.Surface.Region(
             byteCount: Memory.Address.Count(UInt(128)),
             alignment: .`8`
         )
@@ -51,7 +55,7 @@ extension `Memory.Allocatable Surface Tests`.Unit {
     }
 }
 
-extension `Memory.Allocatable Surface Tests` {
+extension `Memory.Allocatable Tests`.Surface {
     @safe
     struct Offset: Memory.Allocatable, ~Copyable {
         let pointer: UnsafeMutableRawPointer
@@ -67,9 +71,9 @@ extension `Memory.Allocatable Surface Tests` {
     }
 }
 
-extension `Memory.Allocatable Surface Tests`.`Edge Case` {
+extension `Memory.Allocatable Tests`.Surface.`Edge Case` {
     @Test func `passthrough serves an alignment the base satisfies`() {
-        var allocator = `Memory.Allocatable Surface Tests`.Region(
+        var allocator = `Memory.Allocatable Tests`.Surface.Region(
             byteCount: Memory.Address.Count(UInt(64)),
             alignment: .`16`
         ).allocator()
@@ -79,7 +83,7 @@ extension `Memory.Allocatable Surface Tests`.`Edge Case` {
 
     @Test func `passthrough traps when the base does not satisfy the requested alignment`() async {
         await #expect(processExitsWith: .failure) {
-            var allocator = `Memory.Allocatable Surface Tests`.Offset().allocator()
+            var allocator = `Memory.Allocatable Tests`.Surface.Offset().allocator()
             _ = allocator.allocate(count: Memory.Address.Count(UInt(8)), alignment: .`8`)
         }
     }

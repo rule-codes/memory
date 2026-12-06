@@ -13,20 +13,4 @@
             Memory.Cursor(self)
         }
     }
-
-    extension Span.`Protocol`
-    where Self: ~Copyable, Element: Copyable & Escapable {
-
-        @inlinable
-        public consuming func snapshot() -> Memory.Snapshot.Cursor<Element> {
-            let snapshot = span.withUnsafeBufferPointer { unsafe Array($0) }
-            return Memory.Snapshot.Cursor(snapshot)
-        }
-
-        @available(*, deprecated, renamed: "snapshot()")
-        @inlinable
-        public consuming func makeSnapshotIterator() -> Memory.Snapshot.Cursor<Element> {
-            snapshot()
-        }
-    }
 #endif

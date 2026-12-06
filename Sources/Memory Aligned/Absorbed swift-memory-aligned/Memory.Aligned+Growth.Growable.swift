@@ -22,14 +22,6 @@
             )
         }
 
-        @available(*, deprecated, renamed: "reserve(minimum:)")
-        @inlinable
-        public mutating func ensureCapacity(
-            minimum: Index<Byte>.Count
-        ) throws(Self.Error) {
-            try reserve(minimum: minimum)
-        }
-
         @inlinable
         public mutating func reserve(
             __unchecked: Void = (),
@@ -37,7 +29,7 @@
         ) {
             guard minimum > count else { return }
 
-            do {
+            do throws(Self.Error) {
                 try reallocate(
                     to: try growthCapacity(minimum: minimum),
                     preserving: true
@@ -45,15 +37,6 @@
             } catch {
                 preconditionFailure("Aligned region reallocation failed: \(error)")
             }
-        }
-
-        @available(*, deprecated, renamed: "reserve(__unchecked:minimum:)")
-        @inlinable
-        public mutating func ensureCapacity(
-            __unchecked: Void = (),
-            minimum: Index<Byte>.Count
-        ) {
-            reserve(__unchecked: (), minimum: minimum)
         }
 
         /// Replaces the region with one of at least `minimum` bytes. The contents are not kept.
@@ -67,14 +50,6 @@
                 to: try growthCapacity(minimum: minimum),
                 preserving: false
             )
-        }
-
-        @available(*, deprecated, renamed: "replace(minimum:)")
-        @inlinable
-        public mutating func reserveDiscardingContents(
-            minimum: Index<Byte>.Count
-        ) throws(Self.Error) {
-            try replace(minimum: minimum)
         }
 
         @usableFromInline

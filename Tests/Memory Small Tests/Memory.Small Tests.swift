@@ -8,7 +8,7 @@
     @testable import Memory_Small
 
     extension Memory {
-        @Suite struct Tests {
+        @Suite struct Test {
             @Test func `default storage stays inline`() {
                 let small = Memory.Small<8>()
                 let isSpilled = small.isSpilled

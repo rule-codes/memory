@@ -59,4 +59,6 @@ extension Memory.Heap {
     }
 }
 
+// swift-linter:disable:next unchecked sendable without reason
+// REASON: a Heap is ~Copyable and is the one owner of its allocation, so the pointer moves with it.
 extension Memory.Heap: @unchecked Swift::Sendable {}

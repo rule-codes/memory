@@ -2,11 +2,6 @@ import Cardinal
 public import Ordinal
 public import Tagged
 
-extension Memory {
-
-    public typealias Address = Tagged<Memory, Ordinal>
-}
-
 extension Memory.Address {
 
     @inlinable
@@ -65,6 +60,7 @@ extension Memory.Address {
 
 extension Memory.Address {
 
+    @unsafe
     @inlinable
     public var pointer: UnsafeRawPointer {
         guard let pointer = unsafe UnsafeRawPointer(bitPattern: bitPattern) else {

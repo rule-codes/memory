@@ -4,7 +4,7 @@
     @testable import Memory
 
     extension Memory.Map {
-        @Suite struct Tests {
+        @Suite struct Test {
             @Test func `namespace is available`() {
 
                 #expect(Bool(true))

@@ -4,13 +4,13 @@
     @testable import Memory
 
     extension Memory.Map.Region {
-        @Suite struct Tests {
+        @Suite struct Test {
             @Suite struct Unit {}
             @Suite struct `Edge Case` {}
         }
     }
 
-    extension Memory.Map.Region.Tests.Unit {
+    extension Memory.Map.Region.Test.Unit {
 
         @Test func `region exposes only base, length, and derived count`() {
             let byteCount = 32
@@ -27,7 +27,7 @@
         }
     }
 
-    extension Memory.Map.Region.Tests.`Edge Case` {
+    extension Memory.Map.Region.Test.`Edge Case` {
 
         @Test func `region copied out before unmap outlives the map as inert metadata only`() throws {
             let byteCount = 16

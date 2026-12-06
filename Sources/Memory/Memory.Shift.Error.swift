@@ -6,14 +6,6 @@ extension Memory.Shift {
     }
 }
 
-extension Memory.Shift.Error {
-
-    @available(*, deprecated, renamed: "outOfRange(value:maximum:)")
-    public static func outOfRange(value: Int, max: UInt8) -> Self {
-        .outOfRange(value: value, maximum: max)
-    }
-}
-
 extension Memory.Shift.Error: Swift::CustomStringConvertible {
 
     public var description: String {

@@ -8,12 +8,6 @@
             @usableFromInline
             package var _deinitWorkaround: AnyObject? = nil
 
-            @_rawLayout(likeArrayOf: UInt8, count: n)
-            @usableFromInline
-            package struct _Raw: ~Copyable {
-                @inlinable package init() {}
-            }
-
             @usableFromInline
             package var _storage: _Raw
 
@@ -37,5 +31,7 @@
         }
     }
 
+    // swift-linter:disable:next unchecked sendable without reason
+    // REASON: an Inline is ~Copyable, holds its bytes in place, and its one reference is always nil.
     extension Memory.Inline: @unchecked Sendable {}
 #endif
