@@ -1,6 +1,6 @@
 #if Lock
     extension Memory {
 
-        @frozen public enum Lock {}
+        public enum Lock {}
     }
 #endif

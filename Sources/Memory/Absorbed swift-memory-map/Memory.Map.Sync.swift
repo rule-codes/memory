@@ -1,6 +1,6 @@
 #if Map
     extension Memory.Map {
 
-        @frozen public enum Sync {}
+        public enum Sync {}
     }
 #endif

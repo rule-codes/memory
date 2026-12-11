@@ -1,7 +1,8 @@
 #if Map
     extension Memory.Map.Safety {
 
-        @frozen public enum Scope: Sendable, Equatable {
+        // UNFROZEN: a list of scopes a coordinated mapping can lock that may grow.
+        public enum Scope: Sendable, Equatable {
 
             case file
 

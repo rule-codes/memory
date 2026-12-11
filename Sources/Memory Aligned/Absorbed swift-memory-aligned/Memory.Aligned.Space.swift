@@ -3,6 +3,6 @@
 
     extension Memory.Aligned {
 
-        @frozen public enum Space {}
+        public enum Space {}
     }
 #endif

@@ -1,7 +1,8 @@
 #if Map
     extension Memory.Map.Error {
 
-        @frozen public enum Validation: Sendable, Equatable, Hashable {
+        // UNFROZEN: the checks on a mapping request may grow.
+        public enum Validation: Sendable, Equatable, Hashable {
 
             case length
 

@@ -4,7 +4,7 @@
 
     extension Memory {
 
-        @frozen public enum Move {}
+        public enum Move {}
     }
 
     extension Property

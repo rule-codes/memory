@@ -3,7 +3,8 @@
 
     extension Memory.Allocator.Arena where Resource: ~Copyable {
 
-        @frozen public enum Error: Swift.Error, Equatable, Sendable {
+        // UNFROZEN: the failures of an arena may grow.
+        public enum Error: Swift.Error, Equatable, Sendable {
 
             case insufficientCapacity(requested: Memory.Address.Count, available: Memory.Address.Count)
         }

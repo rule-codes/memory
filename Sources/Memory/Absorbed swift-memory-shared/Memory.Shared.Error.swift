@@ -3,7 +3,8 @@
 
     extension Memory.Shared {
 
-        @frozen public enum Error: Swift::Error, Sendable, Equatable {
+        // UNFROZEN: the failures of shared memory follow the system calls it wraps and will grow.
+        public enum Error: Swift::Error, Sendable, Equatable {
 
             case open(Error::Error.Code)
 

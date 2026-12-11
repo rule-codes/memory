@@ -3,7 +3,8 @@
 
     extension Memory.Map {
 
-        @frozen public enum Error: Swift::Error, Sendable, Equatable, Hashable {
+        // UNFROZEN: the failures of mapping follow the system calls it wraps and will grow.
+        public enum Error: Swift::Error, Sendable, Equatable, Hashable {
 
             case map(Error::Error.Code)
 

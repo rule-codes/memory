@@ -2,7 +2,8 @@ public import Tagged
 
 extension Memory.Address {
 
-    @frozen public enum Error: Swift::Error, Equatable, Hashable, Sendable {
+    // UNFROZEN: the ways an address can be refused may grow.
+    public enum Error: Swift::Error, Equatable, Hashable, Sendable {
 
         case null
 

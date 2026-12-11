@@ -1,6 +1,6 @@
 #if Map
     extension Memory.Map {
 
-        @frozen public enum File {}
+        public enum File {}
     }
 #endif

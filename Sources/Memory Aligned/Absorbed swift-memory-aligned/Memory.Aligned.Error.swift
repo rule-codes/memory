@@ -4,7 +4,8 @@
 
     extension Memory.Aligned {
 
-        @frozen public enum Error: Swift.Error, Sendable, Equatable {
+        // UNFROZEN: the failures of an aligned buffer may grow.
+        public enum Error: Swift.Error, Sendable, Equatable {
 
             case allocationFailed
 

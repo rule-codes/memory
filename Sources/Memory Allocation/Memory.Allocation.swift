@@ -1,6 +1,6 @@
 extension Memory {
 
-    @frozen public enum Allocation {}
+    public enum Allocation {}
 }
 
 extension Memory.Allocation {
