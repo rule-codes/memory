@@ -3,7 +3,7 @@ public import Tagged
 
 extension Memory {
 
-    public enum Page {}
+    @frozen public enum Page {}
 }
 
 extension Memory.Page {

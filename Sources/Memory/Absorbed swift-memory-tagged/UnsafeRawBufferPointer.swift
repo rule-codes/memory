@@ -7,6 +7,8 @@
 
         @inlinable
         @_disfavoredOverload
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: this extends the standard library's buffer pointer itself, to build one from a typed address and count.
         public init(
             start: UnsafeRawPointer?,
             count: Memory.Address.Count

@@ -9,7 +9,6 @@
 
     extension Memory.Aligned {
 
-        /// Grows the region to at least `minimum` bytes and keeps its contents.
         @inlinable
         public mutating func reserve(
             minimum: Index<Byte>.Count
@@ -39,7 +38,6 @@
             }
         }
 
-        /// Replaces the region with one of at least `minimum` bytes. The contents are not kept.
         @inlinable
         public mutating func replace(
             minimum: Index<Byte>.Count
@@ -66,7 +64,7 @@
             to newCapacity: Index<Byte>.Count,
             preserving: Bool
         ) throws(Self.Error) {
-            var newRegion = try Memory.Aligned(
+            let newRegion = try Memory.Aligned(
                 byteCount: newCapacity,
                 alignment: alignment,
                 growth: growth
@@ -74,13 +72,7 @@
 
             if preserving {
                 let bytesToCopy = Int(bitPattern: Index<Byte>.Count.min(count, newCapacity))
-                unsafe newRegion.withUnsafeMutableBytes { dest in
-                    unsafe withUnsafeBytes { src in
-                        unsafe dest.copyMemory(
-                            from: UnsafeRawBufferPointer(rebasing: src.prefix(bytesToCopy))
-                        )
-                    }
-                }
+                unsafe newRegion.bytePointer.initialize(from: bytePointer, count: bytesToCopy)
             }
 
             self = newRegion

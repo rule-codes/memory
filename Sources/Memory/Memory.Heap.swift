@@ -16,6 +16,8 @@ extension Memory {
 
         @unsafe
         @inlinable
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: a Memory.Heap owns one raw allocation; adopting it and giving it up hand over that pointer itself.
         public init(adopting base: UnsafeMutableRawPointer, capacity: Memory.Address.Count) {
             precondition(
                 capacity.underlying.rawValue <= UInt(Int.max),
@@ -37,6 +39,8 @@ extension Memory.Heap {
 
     @unsafe
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: a Memory.Heap owns one raw allocation; adopting it and giving it up hand over that pointer itself.
     public consuming func take() -> (base: UnsafeMutableRawPointer, capacity: Memory.Address.Count) {
 
         let result = unsafe (_base, _capacity)
@@ -44,18 +48,13 @@ extension Memory.Heap {
         return unsafe result
     }
 
-    @unsafe
     @inlinable
-    public borrowing func withUnsafeBytes<R: ~Copyable, E: Swift::Error>(
-        _ body: (UnsafeRawBufferPointer) throws(E) -> R
-    ) throws(E) -> R {
-
-        try unsafe body(
-            unsafe UnsafeRawBufferPointer(
-                start: _base,
-                count: Int(bitPattern: _capacity)
-            )
-        )
+    public var bytes: Swift::RawSpan {
+        @_lifetime(borrow self)
+        borrowing get {
+            let span = unsafe Swift::RawSpan(_unsafeStart: _base, byteCount: Int(bitPattern: _capacity))
+            return unsafe _overrideLifetime(span, borrowing: self)
+        }
     }
 }
 

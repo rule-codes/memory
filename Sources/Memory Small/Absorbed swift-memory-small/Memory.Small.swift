@@ -4,7 +4,7 @@
 
     extension Memory {
 
-        public struct Small<let inlineCapacity: Int>: ~Copyable {
+        @frozen public struct Small<let inlineCapacity: Int>: ~Copyable {
             @usableFromInline
             var _storage: _Representation
 

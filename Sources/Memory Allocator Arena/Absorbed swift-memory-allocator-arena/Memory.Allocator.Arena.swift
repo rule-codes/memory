@@ -3,7 +3,7 @@
 
     extension Memory.Allocator where Resource: ~Copyable {
 
-        public struct Arena: ~Copyable {
+        @frozen public struct Arena: ~Copyable {
 
             @usableFromInline internal var backing: Resource
 

@@ -10,7 +10,7 @@ public import Tagged
 
 extension Memory.Allocator where Resource: ~Copyable {
 
-    public struct Pool: ~Copyable {
+    @frozen public struct Pool: ~Copyable {
 
         @usableFromInline internal var backing: Resource
 
@@ -197,6 +197,8 @@ extension Memory.Allocator.Pool where Resource: ~Copyable {
 extension Memory.Allocator.Pool where Resource: ~Copyable {
 
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: an allocator hands out and takes back raw pointers to its slots; the pointer is its result.
     public mutating func deallocate(_ pointer: UnsafeMutableRawPointer) throws(Error) {
         guard let slot = unsafe index(for: pointer) else {
             throw .foreignPointer
@@ -216,12 +218,16 @@ extension Memory.Allocator.Pool where Resource: ~Copyable {
 extension Memory.Allocator.Pool where Resource: ~Copyable {
 
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: an allocator hands out and takes back raw pointers to its slots; the pointer is its result.
     public func pointer(at index: Index<Slot>) -> UnsafeMutableRawPointer {
         precondition(index < _capacity, "Slot index out of bounds")
         return unsafe _pointer(at: index)
     }
 
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: an allocator hands out and takes back raw pointers to its slots; the pointer is its result.
     public func index(for pointer: UnsafeMutableRawPointer) -> Index<Slot>? {
 
         let rawOffset = unsafe pointer - UnsafeMutableRawPointer(_base)

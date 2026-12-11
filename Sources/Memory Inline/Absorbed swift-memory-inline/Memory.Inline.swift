@@ -3,7 +3,7 @@
 
     extension Memory {
 
-        public struct Inline<let n: Int>: ~Copyable {
+        @frozen public struct Inline<let n: Int>: ~Copyable {
 
             @usableFromInline
             package var _deinitWorkaround: AnyObject? = nil

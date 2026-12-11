@@ -1,7 +1,7 @@
 #if Map
     extension Memory.Map.Error {
 
-        public enum Validation: Sendable, Equatable, Hashable {
+        @frozen public enum Validation: Sendable, Equatable, Hashable {
 
             case length
 

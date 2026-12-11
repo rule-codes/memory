@@ -13,6 +13,8 @@
             internal var _finalizer: ((UnsafeMutableRawBufferPointer) -> Void)?
 
             @unsafe @inlinable
+            // swift-linter:disable:next unsafe pointer in public signature
+            // REASON: Memory.Foreign holds memory that foreign code allocated; its pointer and its release are what it carries.
             public init(
                 adopting region: UnsafeMutableRawBufferPointer,
                 finalizer: @escaping (UnsafeMutableRawBufferPointer) -> Void
@@ -31,6 +33,8 @@
     extension Memory.Foreign {
 
         @inlinable
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: Memory.Foreign holds memory that foreign code allocated; its pointer and its release are what it carries.
         public consuming func take() -> (
             region: UnsafeMutableRawBufferPointer,
             finalizer: (UnsafeMutableRawBufferPointer) -> Void

@@ -1,6 +1,8 @@
 #if Map
     extension Memory {
 
+        // swift-linter:disable:next unfrozen public type
+        // REASON: memory-mapping reads its stored properties through SPI, and a frozen struct cannot hold SPI stored properties.
         public struct Map: ~Copyable {
 
             @_spi(MemoryInternal)

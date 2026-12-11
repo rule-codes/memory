@@ -22,24 +22,25 @@
             func `round-trips bytes through mutable access after growth`() throws {
                 var region = try Memory.Aligned(byteCount: 4, alignment: try Memory.Alignment(8))
                 try region.reserve(minimum: 16)
-                unsafe region.withUnsafeMutableBytes { bytes in
-                    unsafe bytes[15] = 0xAB
+                do {
+                    var bytes = region.mutableSpan
+                    bytes[15] = Byte(bitPattern: 0xAB)
                 }
-                unsafe region.withUnsafeBytes { bytes in
-                    #expect(unsafe bytes[15] == 0xAB)
-                }
+                #expect(region.bytes[15].bitPattern == 0xAB)
             }
 
             @Test
             func `preserves existing bytes across growth`() throws {
                 var region = try Memory.Aligned.zeroed(byteCount: 4, alignment: try Memory.Alignment(8))
-                unsafe region.withUnsafeMutableBytes { bytes in
-                    for i in (0..<4) { unsafe bytes[i] = UInt8(i + 1) }
+                do {
+                    var bytes = region.mutableSpan
+                    for i in 0..<4 { bytes[i] = Byte(bitPattern: UInt8(i + 1)) }
                 }
                 try region.reserve(minimum: 32)
                 #expect(region.count >= Index<Byte>.Count(32))
-                unsafe region.withUnsafeBytes { bytes in
-                    for i in (0..<4) { #expect(unsafe bytes[i] == UInt8(i + 1)) }
+                do {
+                    let bytes = region.bytes
+                    for i in (0..<4) { #expect(bytes[i].bitPattern == UInt8(i + 1)) }
                 }
             }
 
@@ -58,12 +59,11 @@
                     alignment: try Memory.Alignment(8),
                     growth: policy
                 )
-                unsafe region.withUnsafeMutableBytes { bytes in
-                    for i in (0..<3) { unsafe bytes[i] = UInt8(i + 1) }
+                do {
+                    var bytes = region.mutableSpan
+                    for i in 0..<3 { bytes[i] = Byte(bitPattern: UInt8(i + 1)) }
                 }
-                let address = unsafe region.withUnsafeBytes { bytes in
-                    UInt(bitPattern: bytes.baseAddress)
-                }
+                let address = region.bytes.withUnsafeBufferPointer { UInt(bitPattern: $0.baseAddress) }
 
                 do throws(Memory.Aligned.Error) {
                     if discarding {
@@ -77,9 +77,10 @@
                 }
 
                 #expect(region.count == 3)
-                unsafe region.withUnsafeBytes { bytes in
-                    #expect(UInt(bitPattern: bytes.baseAddress) == address)
-                    for i in (0..<3) { #expect(unsafe bytes[i] == UInt8(i + 1)) }
+                do {
+                    let bytes = region.bytes
+                    #expect(bytes.withUnsafeBufferPointer { UInt(bitPattern: $0.baseAddress) } == address)
+                    for i in (0..<3) { #expect(bytes[i].bitPattern == UInt8(i + 1)) }
                 }
             }
 
@@ -90,12 +91,11 @@
                     alignment: try Memory.Alignment(8),
                     growth: .custom { _ throws(Growth.Policy<Byte>.Error) in .one }
                 )
-                unsafe region.withUnsafeMutableBytes { bytes in
-                    for i in (0..<4) { unsafe bytes[i] = UInt8(i + 5) }
+                do {
+                    var bytes = region.mutableSpan
+                    for i in 0..<4 { bytes[i] = Byte(bitPattern: UInt8(i + 5)) }
                 }
-                let address = unsafe region.withUnsafeBytes { bytes in
-                    UInt(bitPattern: bytes.baseAddress)
-                }
+                let address = region.bytes.withUnsafeBufferPointer { UInt(bitPattern: $0.baseAddress) }
 
                 do throws(Memory.Aligned.Error) {
                     if discarding {
@@ -109,9 +109,10 @@
                 }
 
                 #expect(region.count == 4)
-                unsafe region.withUnsafeBytes { bytes in
-                    #expect(UInt(bitPattern: bytes.baseAddress) == address)
-                    for i in (0..<4) { #expect(unsafe bytes[i] == UInt8(i + 5)) }
+                do {
+                    let bytes = region.bytes
+                    #expect(bytes.withUnsafeBufferPointer { UInt(bitPattern: $0.baseAddress) } == address)
+                    for i in (0..<4) { #expect(bytes[i].bitPattern == UInt8(i + 5)) }
                 }
             }
 
@@ -125,9 +126,7 @@
                     alignment: try Memory.Alignment(8),
                     growth: policy
                 )
-                let address = unsafe region.withUnsafeBytes { bytes in
-                    UInt(bitPattern: bytes.baseAddress)
-                }
+                let address = region.bytes.withUnsafeBufferPointer { UInt(bitPattern: $0.baseAddress) }
 
                 for minimum: Index<Byte>.Count in [0, 3, 4] {
                     if discarding {
@@ -138,9 +137,10 @@
                 }
 
                 #expect(region.count == 4)
-                unsafe region.withUnsafeBytes { bytes in
-                    #expect(UInt(bitPattern: bytes.baseAddress) == address)
-                    for i in (0..<4) { #expect(unsafe bytes[i] == 0) }
+                do {
+                    let bytes = region.bytes
+                    #expect(bytes.withUnsafeBufferPointer { UInt(bitPattern: $0.baseAddress) } == address)
+                    for i in (0..<4) { #expect(bytes[i].bitPattern == 0) }
                 }
             }
         }

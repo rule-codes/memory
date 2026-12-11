@@ -3,7 +3,7 @@ import Index
 public import Tagged
 
 extension Memory.Pool {
-    public enum Error: Swift.Error, Equatable, Sendable {
+    @frozen public enum Error: Swift.Error, Equatable, Sendable {
         case exhausted(capacity: Count)
 
         case slotSizeTooSmall(requested: Memory.Address.Count, minimum: Memory.Address.Count)

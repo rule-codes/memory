@@ -11,7 +11,7 @@
         @safe
         // swift-linter:disable:next unchecked sendable without reason
         // REASON: an Aligned is ~Copyable and is the one owner of its allocation, so the pointer moves with it.
-        public struct Aligned: ~Copyable, @unchecked Sendable {
+        @frozen public struct Aligned: ~Copyable, @unchecked Sendable {
 
             @usableFromInline
             var bytePointer: UnsafeMutablePointer<Byte>
@@ -74,27 +74,6 @@
             )
             unsafe buffer.bytePointer.initialize(repeating: Byte(bitPattern: 0), count: Int(bitPattern: byteCount))
             return buffer
-        }
-    }
-
-    extension Memory.Aligned {
-
-        @unsafe
-        @inlinable
-        public func withUnsafeBytes<R, E: Swift.Error>(
-            _ body: (UnsafeRawBufferPointer) throws(E) -> R
-        ) throws(E) -> R {
-            try unsafe body(UnsafeRawBufferPointer(start: UnsafeRawPointer(bytePointer), count: count))
-        }
-
-        @unsafe
-        @inlinable
-        public mutating func withUnsafeMutableBytes<R, E: Swift.Error>(
-            _ body: (UnsafeMutableRawBufferPointer) throws(E) -> R
-        ) throws(E) -> R {
-            try unsafe body(
-                UnsafeMutableRawBufferPointer(start: UnsafeMutableRawPointer(bytePointer), count: count)
-            )
         }
     }
 
@@ -164,22 +143,6 @@
                 unsafe Span<Byte>.Mutable(_unsafeStart: bytePointer, count: count)
             }
         }
-
-        @unsafe
-        @inlinable
-        public func withUnsafeBufferPointer<R, E: Swift.Error>(
-            _ body: (UnsafeBufferPointer<Byte>) throws(E) -> R
-        ) throws(E) -> R {
-            try unsafe body(UnsafeBufferPointer(start: bytePointer, count: count))
-        }
-
-        @unsafe
-        @inlinable
-        public mutating func withUnsafeMutableBufferPointer<R, E: Swift.Error>(
-            _ body: (UnsafeMutableBufferPointer<Byte>) throws(E) -> R
-        ) throws(E) -> R {
-            try unsafe body(UnsafeMutableBufferPointer(start: bytePointer, count: count))
-        }
     }
 #endif
 
@@ -216,32 +179,13 @@
                 destination[offset + position] = source[position]
             }
         }
-
-        @inlinable
-        public mutating func copy(
-            from source: UnsafeRawBufferPointer,
-            at index: Index<Byte> = .zero
-        ) {
-            let offset = Int(bitPattern: index)
-            precondition(offset + source.count <= Int(bitPattern: count))
-            var destination = mutableSpan
-            for position in source.indices {
-                destination[offset + position] = Byte(bitPattern: unsafe source[position])
-            }
-        }
     }
 
     extension Memory.Aligned {
 
         @inlinable
         public mutating func zero() {
-            unsafe withUnsafeMutableBytes { buffer in
-                _ = unsafe buffer.baseAddress?.initializeMemory(
-                    as: Byte.self,
-                    repeating: Byte(bitPattern: 0),
-                    count: buffer.count
-                )
-            }
+            unsafe bytePointer.initialize(repeating: Byte(bitPattern: 0), count: Int(bitPattern: count))
         }
 
         @inlinable

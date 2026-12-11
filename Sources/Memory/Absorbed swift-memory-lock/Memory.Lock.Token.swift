@@ -1,7 +1,7 @@
 #if Lock
     extension Memory.Lock {
 
-        public struct Token: ~Copyable {
+        @frozen public struct Token: ~Copyable {
             @usableFromInline
             var _release: (() -> Void)?
 

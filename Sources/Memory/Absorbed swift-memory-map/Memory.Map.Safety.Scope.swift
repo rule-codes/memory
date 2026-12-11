@@ -1,7 +1,7 @@
 #if Map
     extension Memory.Map.Safety {
 
-        public enum Scope: Sendable, Equatable {
+        @frozen public enum Scope: Sendable, Equatable {
 
             case file
 

@@ -8,6 +8,8 @@
 
         @inlinable
         @discardableResult
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: this extends the raw pointer itself: initializing, binding and copying memory at an address.
         public func initialize<T>(
             as type: T.Type,
             repeating value: T,
@@ -22,6 +24,8 @@
 
         @inlinable
         @discardableResult
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: this extends the raw pointer itself: initializing, binding and copying memory at an address.
         public func initialize<T>(
             as type: T.Type,
             from source: UnsafePointer<T>,
@@ -36,6 +40,8 @@
 
         @inlinable
         @discardableResult
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: this extends the raw pointer itself: initializing, binding and copying memory at an address.
         public func bind<T: ~Copyable>(
             to type: T.Type,
             capacity: Cardinal
@@ -44,6 +50,8 @@
         }
 
         @inlinable
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: this extends the raw pointer itself: initializing, binding and copying memory at an address.
         public func copy(
             from source: UnsafeRawPointer,
             count: Memory.Address.Count

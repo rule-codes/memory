@@ -2,7 +2,7 @@ public import Cardinal
 public import Ordinal
 public import Tagged
 
-public enum Memory {}
+@frozen public enum Memory {}
 
 extension Memory {
 

@@ -1,8 +1,7 @@
 #if Lock
     extension Memory.Lock.All {
 
-        /// Which pages locking all of them covers: those mapped now, those mapped later, or both.
-        public struct Options: Sendable, Equatable, Hashable {
+        @frozen public struct Options: Sendable, Equatable, Hashable {
             public let rawValue: Int32
 
             @inlinable

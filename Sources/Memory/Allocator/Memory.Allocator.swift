@@ -1,6 +1,6 @@
 extension Memory {
 
-    public struct Allocator<Resource: ~Copyable & Memory.Region>: ~Copyable {
+    @frozen public struct Allocator<Resource: ~Copyable & Memory.Region>: ~Copyable {
 
         @usableFromInline
         internal var resource: Resource

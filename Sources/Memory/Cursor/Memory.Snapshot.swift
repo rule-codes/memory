@@ -2,6 +2,6 @@
 
     extension Memory {
 
-        public enum Snapshot {}
+        @frozen public enum Snapshot {}
     }
 #endif

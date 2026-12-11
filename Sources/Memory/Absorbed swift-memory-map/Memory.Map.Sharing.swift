@@ -1,7 +1,7 @@
 #if Map
     extension Memory.Map {
 
-        public enum Sharing: Sendable, Equatable {
+        @frozen public enum Sharing: Sendable, Equatable {
 
             case shared
 

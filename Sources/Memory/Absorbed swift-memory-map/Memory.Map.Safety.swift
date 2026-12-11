@@ -1,7 +1,7 @@
 #if Map
     extension Memory.Map {
 
-        public enum Safety: Sendable, Equatable {
+        @frozen public enum Safety: Sendable, Equatable {
 
             case coordinated(Memory.Lock.Kind, scope: Scope)
 

@@ -1,6 +1,6 @@
 extension Memory.Allocation {
 
-    public enum Error: Swift.Error, Sendable, Equatable, Hashable {
+    @frozen public enum Error: Swift.Error, Sendable, Equatable, Hashable {
 
         case exhausted
     }

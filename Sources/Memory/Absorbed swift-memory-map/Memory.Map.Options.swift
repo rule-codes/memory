@@ -1,7 +1,7 @@
 #if Map
     extension Memory.Map {
 
-        public struct Options: Sendable, Equatable, Hashable {
+        @frozen public struct Options: Sendable, Equatable, Hashable {
 
             public let rawValue: Int32
 

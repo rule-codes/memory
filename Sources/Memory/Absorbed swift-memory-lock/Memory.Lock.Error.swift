@@ -2,7 +2,7 @@
     public import Error
     extension Memory.Lock {
 
-        public enum Error: Swift::Error, Sendable, Equatable {
+        @frozen public enum Error: Swift::Error, Sendable, Equatable {
 
             case lock(Error::Error.Code)
 

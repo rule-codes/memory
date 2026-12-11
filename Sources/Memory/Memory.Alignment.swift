@@ -2,7 +2,7 @@ public import Tagged
 
 extension Memory {
 
-    public struct Alignment: Sendable, Equatable, Hashable {
+    @frozen public struct Alignment: Sendable, Equatable, Hashable {
 
         public let shift: Memory.Shift
     }
@@ -95,10 +95,14 @@ extension Memory.Alignment {
 
 extension Memory.Alignment {
 
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: alignment is a property of an address, and this checks the pointer a C or system call gave the caller.
     public func isAligned(_ pointer: UnsafeRawPointer) -> Bool {
         UInt(bitPattern: pointer) & shift.mask() == 0
     }
 
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: alignment is a property of an address, and this checks the pointer a C or system call gave the caller.
     public func isAligned(_ pointer: UnsafeMutableRawPointer) -> Bool {
         UInt(bitPattern: pointer) & shift.mask() == 0
     }

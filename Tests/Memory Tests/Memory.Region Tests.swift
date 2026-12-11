@@ -12,7 +12,7 @@ extension `Memory.Region Tests` {
             let heap = Memory.Heap(byteCount: 37, alignment: alignment)
             #expect(alignment.isAligned(heap.base.bitPattern))
             #expect(heap.capacity == 37)
-            let count = unsafe heap.withUnsafeBytes { $0.count }
+            let count = heap.bytes.byteCount
             #expect(count == 37)
         }
 
@@ -20,7 +20,7 @@ extension `Memory.Region Tests` {
         func `zero length allocation remains an owned empty region`() {
             let heap = Memory.Heap(byteCount: 0, alignment: .byte)
             #expect(heap.capacity == .zero)
-            let count = unsafe heap.withUnsafeBytes { $0.count }
+            let count = heap.bytes.byteCount
             #expect(count == 0)
         }
 
@@ -42,24 +42,8 @@ extension `Memory.Region Tests` {
             unsafe pointer.storeBytes(of: UInt64(42), as: UInt64.self)
             let heap = unsafe Memory.Heap(adopting: pointer, capacity: 8)
             #expect(unsafe heap.base == Memory.Address(pointer))
-            let value = unsafe heap.withUnsafeBytes { bytes in
-                unsafe bytes.load(as: UInt64.self)
-            }
+            let value = unsafe heap.bytes.unsafeLoad(as: UInt64.self)
             #expect(value == 42)
-        }
-
-        @Test
-        func `a throwing borrow preserves ownership and propagates its typed error`() {
-            enum Failure: Swift::Error { case expected }
-            let heap = Memory.Heap(byteCount: 8, alignment: .`8`)
-            let original = heap.base
-            #expect(throws: Failure.expected) {
-                try unsafe heap.withUnsafeBytes { _ throws(Failure) in
-                    throw .expected
-                }
-            }
-            #expect(heap.base == original)
-            #expect(heap.capacity == 8)
         }
 
         @Test

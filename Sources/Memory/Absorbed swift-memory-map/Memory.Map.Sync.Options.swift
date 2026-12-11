@@ -1,8 +1,7 @@
 #if Map
     extension Memory.Map.Sync {
 
-        /// How a sync of a mapping waits, and whether it invalidates other mappings of the file.
-        public struct Options: Sendable, Equatable, Hashable {
+        @frozen public struct Options: Sendable, Equatable, Hashable {
             public let rawValue: Int32
 
             @inlinable

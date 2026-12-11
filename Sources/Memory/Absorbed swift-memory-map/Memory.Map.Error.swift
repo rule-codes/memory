@@ -3,7 +3,7 @@
 
     extension Memory.Map {
 
-        public enum Error: Swift::Error, Sendable, Equatable, Hashable {
+        @frozen public enum Error: Swift::Error, Sendable, Equatable, Hashable {
 
             case map(Error::Error.Code)
 

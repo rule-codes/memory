@@ -3,7 +3,7 @@ import Index
 public import Tagged
 
 extension Memory {
-    public enum Pool {
+    @frozen public enum Pool {
     }
 }
 

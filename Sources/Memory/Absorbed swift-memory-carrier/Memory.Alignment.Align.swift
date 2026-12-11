@@ -5,7 +5,7 @@
 
     extension Memory.Alignment {
 
-        public enum Align {}
+        @frozen public enum Align {}
     }
 
     extension Memory.Alignment {

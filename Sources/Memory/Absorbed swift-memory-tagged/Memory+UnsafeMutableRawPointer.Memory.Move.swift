@@ -4,7 +4,7 @@
 
     extension Memory {
 
-        public enum Move {}
+        @frozen public enum Move {}
     }
 
     extension Property
@@ -12,6 +12,8 @@
 
         @inlinable
         @discardableResult
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: this extends the raw pointer itself: moving a value into memory at an address.
         public func initialize<T>(
             as type: T.Type,
             from source: UnsafeMutablePointer<T>,

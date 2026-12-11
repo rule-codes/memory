@@ -24,20 +24,18 @@
         @Test
         func `zeroed buffer reads zero everywhere`() throws {
             let buffer = try Memory.Aligned.zeroed(byteCount: 16, alignment: try Memory.Alignment(16))
-            unsafe buffer.withUnsafeBytes { bytes in
-                for unsafe b in unsafe bytes { #expect(b == 0) }
-            }
+            let bytes = buffer.bytes
+            for i in bytes.indices { #expect(bytes[i].bitPattern == 0) }
         }
 
         @Test
         func `round-trips bytes through mutable access`() throws {
             var buffer = try Memory.Aligned(byteCount: 4, alignment: try Memory.Alignment(8))
-            unsafe buffer.withUnsafeMutableBytes { bytes in
-                for i in (0..<4) { unsafe bytes[i] = UInt8(i + 1) }
+            do {
+                var bytes = buffer.mutableSpan
+                for i in 0..<4 { bytes[i] = Byte(bitPattern: UInt8(i + 1)) }
             }
-            unsafe buffer.withUnsafeBytes { bytes in
-                #expect(unsafe bytes[3] == 4)
-            }
+            #expect(buffer.bytes[3].bitPattern == 4)
         }
     }
 #endif

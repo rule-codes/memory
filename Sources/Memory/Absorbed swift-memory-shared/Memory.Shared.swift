@@ -1,6 +1,6 @@
 #if Shared
     extension Memory {
 
-        public enum Shared {}
+        @frozen public enum Shared {}
     }
 #endif

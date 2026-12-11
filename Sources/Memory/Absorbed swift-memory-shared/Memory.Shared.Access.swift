@@ -1,8 +1,7 @@
 #if Shared
     extension Memory.Shared {
 
-        /// Whether a shared memory object is opened for reading, for writing, or for both.
-        public struct Access: Sendable, Hashable {
+        @frozen public struct Access: Sendable, Hashable {
 
             public let read: Bool
 

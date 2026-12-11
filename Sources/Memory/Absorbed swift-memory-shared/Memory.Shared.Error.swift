@@ -3,7 +3,7 @@
 
     extension Memory.Shared {
 
-        public enum Error: Swift::Error, Sendable, Equatable {
+        @frozen public enum Error: Swift::Error, Sendable, Equatable {
 
             case open(Error::Error.Code)
 

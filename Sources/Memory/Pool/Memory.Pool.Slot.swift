@@ -3,5 +3,5 @@ import Index
 import Tagged
 
 extension Memory.Pool {
-    public enum Slot {}
+    @frozen public enum Slot {}
 }

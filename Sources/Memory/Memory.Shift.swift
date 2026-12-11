@@ -5,7 +5,7 @@ public import Tagged
 
 extension Memory {
 
-    public struct Shift: Sendable {
+    @frozen public struct Shift: Sendable {
 
         public let rawValue: Tagged<Bit, Cardinal>
     }

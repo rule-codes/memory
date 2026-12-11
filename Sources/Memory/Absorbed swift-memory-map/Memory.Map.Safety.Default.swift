@@ -1,7 +1,7 @@
 #if Map
     extension Memory.Map.Safety {
 
-        public enum Default {}
+        @frozen public enum Default {}
     }
 
     extension Memory.Map.Safety.Default {
