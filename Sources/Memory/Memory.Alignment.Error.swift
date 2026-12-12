@@ -13,10 +13,21 @@ extension Memory.Alignment.Error: Swift::CustomStringConvertible {
     public var description: String {
         switch self {
         case .notPowerOfTwo(let value):
-            return "alignment must be a power of 2 (was \(value))"
+            var text = String()
+            text.reserveCapacity(64)
+            text += "alignment must be a power of 2 (was "
+            text += value.description
+            text += ")"
+            return text
 
         case .shiftExceedsBitWidth(let shift, let bitWidth):
-            return "shift \(shift) exceeds carrier bit width \(bitWidth)"
+            var text = String()
+            text.reserveCapacity(64)
+            text += "shift "
+            text += shift.description
+            text += " exceeds carrier bit width "
+            text += bitWidth.description
+            return text
         }
     }
 }
