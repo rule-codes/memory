@@ -1,11 +1,9 @@
 public import Bit
 public import Cardinal
 import Carrier
-public import Difference
 public import Index
 public import Ordinal
 import Property
-public import Ratio
 public import Tagged
 
 extension Memory.Allocator where Resource: ~Copyable {
@@ -14,7 +12,7 @@ extension Memory.Allocator where Resource: ~Copyable {
 
         @usableFromInline internal var backing: Resource
 
-        @usableFromInline internal let _slotStride: Ratio<Slot, Memory>
+        @usableFromInline internal let _slotStride: Int
 
         @usableFromInline internal let _slotAlignment: Memory.Alignment
 
@@ -31,7 +29,7 @@ extension Memory.Allocator where Resource: ~Copyable {
         @usableFromInline
         internal init(
             adopting backing: consuming Resource,
-            slotStride: Ratio<Slot, Memory>,
+            slotStride: Int,
             slotAlignment: Memory.Alignment,
             capacity: Memory.Pool.Count,
             allocated: Memory.Pool.Count,
@@ -76,24 +74,9 @@ extension Memory.Allocator.Pool where Resource: ~Copyable {
             throw .backingMisaligned(required: slotAlignment)
         }
 
-        let slotStride = {
-            do {
-                return try Ratio<Slot, Memory>(
-                    numerator: UInt128(slotAlignment.align(up: UInt(bitPattern: Int(bitPattern: slotSize))))
-                )
-            } catch {
-                preconditionFailure("A slot stride at least the minimum slot size is a valid ratio")
-            }
-        }()
-
-        let backingCapacity = backing.capacity
-        let (capacity, _) = {
-            do {
-                return try slotStride.quotientAndRemainder(dividing: backingCapacity)
-            } catch {
-                preconditionFailure("A nonzero slot stride divides the backing capacity")
-            }
-        }()
+        let slotStride = Int(bitPattern: slotAlignment.align(up: UInt(bitPattern: Int(bitPattern: slotSize))))
+        let backingBytes = Int(bitPattern: backing.capacity)
+        let capacity = Memory.Pool.Count(UInt(bitPattern: backingBytes / slotStride))
         guard capacity > .zero else {
             throw .invalidCapacity
         }
@@ -119,14 +102,8 @@ extension Memory.Allocator.Pool where Resource: ~Copyable {
     @inlinable
     package func _pointer(at index: Index<Slot>) -> UnsafeMutableRawPointer {
 
-        let slotStride = _slotStride
-        let byteOffset = {
-            do {
-                return try Int((Index<Slot>.Offset(fromZero: index) * slotStride).underlying)
-            } catch {
-                preconditionFailure("A slot offset is representable as Int")
-            }
-        }()
+        let slot = Int(bitPattern: index)
+        let byteOffset = slot * _slotStride
         let address = Memory.Address(_unchecked: Ordinal(_base.bitPattern &+ UInt(bitPattern: byteOffset)))
         return unsafe UnsafeMutableRawPointer(address)
     }
@@ -233,19 +210,12 @@ extension Memory.Allocator.Pool where Resource: ~Copyable {
         let rawOffset = unsafe pointer - UnsafeMutableRawPointer(_base)
         guard rawOffset >= 0 else { return nil }
 
-        let byteCount = Memory.Address.Count(UInt(rawOffset))
-        guard byteCount < _capacity * _slotStride else { return nil }
+        let slots = Int(bitPattern: _capacity)
+        guard rawOffset < slots * _slotStride else { return nil }
 
-        let slotStride = _slotStride
-        let (slotCount, remainder) = {
-            do {
-                return try slotStride.quotientAndRemainder(dividing: byteCount)
-            } catch {
-                preconditionFailure("A nonzero slot stride divides a byte count")
-            }
-        }()
-        guard remainder == .zero else { return nil }
+        let (slotCount, remainder) = rawOffset.quotientAndRemainder(dividingBy: _slotStride)
+        guard remainder == 0 else { return nil }
 
-        return slotCount.map(Ordinal.init)
+        return Index<Slot>(_unchecked: Ordinal(UInt(bitPattern: slotCount)))
     }
 }

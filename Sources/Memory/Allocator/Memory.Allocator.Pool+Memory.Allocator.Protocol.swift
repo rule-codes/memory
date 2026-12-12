@@ -1,5 +1,4 @@
 public import Cardinal
-public import Ratio
 public import Tagged
 
 extension Memory.Allocator.Pool: Memory.Allocator.`Protocol` where Resource: ~Copyable {
@@ -10,7 +9,7 @@ extension Memory.Allocator.Pool: Memory.Allocator.`Protocol` where Resource: ~Co
         alignment: Memory.Alignment
     ) throws(Error) -> Memory.Address {
 
-        let slot = Memory.Pool.Count.one * _slotStride
+        let slot = Memory.Address.Count(UInt(bitPattern: _slotStride))
         guard count <= slot else {
             throw .requestExceedsSlot(requested: count, slot: slot)
         }
