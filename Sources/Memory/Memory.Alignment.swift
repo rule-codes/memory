@@ -20,15 +20,6 @@ extension Memory.Alignment {
 
         self.shift = Memory.Shift(unchecked: UInt8(value.trailingZeroBitCount))
     }
-
-    @_disfavoredOverload
-    @available(*, deprecated, message: "rewrite: .init(Cardinal(UInt(clamping: $0)))")
-    public init(
-        _ magnitude: Int
-    ) throws(Self.Error) {
-        guard magnitude > 0 else { throw .notPowerOfTwo(magnitude) }
-        try self.init(Cardinal(UInt(magnitude)))
-    }
 }
 
 extension Memory.Alignment {
@@ -118,12 +109,6 @@ extension Memory.Alignment {
     @inlinable
     public func align<Scalar: FixedWidthInteger>(up value: Scalar) -> Scalar {
         align(upReportingOverflow: value).partialValue
-    }
-
-    @available(*, deprecated, renamed: "align(up:)")
-    @inlinable
-    public func alignUp<Scalar: FixedWidthInteger>(_ value: Scalar) -> Scalar {
-        align(up: value)
     }
 
     @inlinable
