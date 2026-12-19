@@ -9,8 +9,7 @@
     extension Memory {
 
         @safe
-        // swift-linter:disable:next unchecked sendable without reason
-        // REASON: an Aligned is ~Copyable and is the one owner of its allocation, so the pointer moves with it.
+        // SAFETY: an Aligned is ~Copyable and is the one owner of its allocation, so the pointer moves with it.
         @frozen public struct Aligned: ~Copyable, @unchecked Sendable {
 
             @usableFromInline

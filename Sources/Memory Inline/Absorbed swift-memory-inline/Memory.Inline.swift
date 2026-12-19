@@ -31,7 +31,6 @@
         }
     }
 
-    // swift-linter:disable:next unchecked sendable without reason
-    // REASON: an Inline is ~Copyable, holds its bytes in place, and its one reference is always nil.
+    // SAFETY: an Inline is ~Copyable, holds its bytes in place, and its one reference is always nil.
     extension Memory.Inline: @unchecked Sendable {}
 #endif
