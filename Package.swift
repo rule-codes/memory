@@ -97,21 +97,21 @@ let package = Package(
         .target(
             name: "Memory Aligned",
             dependencies: [
-                .product(name: "Byte", package: "byte"),
-                .product(name: "Growth", package: "growth"),
-                .product(name: "Index", package: "index"),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["Growth"])),
+                .product(name: "Growth", package: "growth", condition: .when(traits: ["Growth"])),
+                .product(name: "Index", package: "index", condition: .when(traits: ["Growth"])),
                 .target(name: "Memory"),
-                .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Span", package: "span"),
+                .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Growth"])),
+                .product(name: "Span", package: "span", condition: .when(traits: ["Growth"])),
             ],
             path: "Sources/Memory Aligned"
         ),
         .target(
             name: "Memory Small",
             dependencies: [
-                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["MemorySmall"])),
                 .target(name: "Memory"),
-                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["MemorySmall"])),
                 .target(name: "Memory Inline", condition: .when(traits: ["MemorySmall"])),
             ],
             path: "Sources/Memory Small"
