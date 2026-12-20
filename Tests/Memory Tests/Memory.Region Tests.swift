@@ -46,7 +46,7 @@ extension `Memory.Region Tests` {
             #expect(value == 42)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `allocation rejects capacities beyond the signed pointer extent`() async {
             await #expect(processExitsWith: .failure) {
                 let capacity = Memory.Address.Count(_unchecked: Cardinal(UInt(Int.max) + 1))
@@ -54,7 +54,7 @@ extension `Memory.Region Tests` {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `adoption rejects capacities beyond the signed pointer extent`() async {
             await #expect(processExitsWith: .failure) {
                 let pointer = UnsafeMutableRawPointer.allocate(byteCount: 1, alignment: 1)

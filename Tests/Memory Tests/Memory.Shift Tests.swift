@@ -65,7 +65,7 @@ extension `Memory.Shift Tests`.`Memory shifts preserve powers masks and carrier 
         #expect(top.mask(as: UInt64.self) == UInt64.max >> 1)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `over-width magnitude traps instead of silently producing zero`() async throws {
         await #expect(processExitsWith: .failure) {
             let shift = try Memory.Shift(8)
@@ -73,7 +73,7 @@ extension `Memory.Shift Tests`.`Memory shifts preserve powers masks and carrier 
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `over-width mask traps instead of silently producing all ones`() async throws {
         await #expect(processExitsWith: .failure) {
             let shift = try Memory.Shift(32)

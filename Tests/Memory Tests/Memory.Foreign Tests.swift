@@ -100,7 +100,7 @@
     }
 
     extension Memory.Foreign.Test.Integration {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `non-Sendable Foreign crosses isolation as consuming sending and finalizes exactly once`()
             async
         {

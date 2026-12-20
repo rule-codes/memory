@@ -81,7 +81,7 @@ extension `Memory.Allocatable Tests`.Surface.`Edge Case` {
         #expect(Memory.Alignment.`16`.isAligned(address.bitPattern))
     }
 
-    @Test func `passthrough traps when the base does not satisfy the requested alignment`() async {
+    @Test(.timeLimit(.minutes(1))) func `passthrough traps when the base does not satisfy the requested alignment`() async {
         await #expect(processExitsWith: .failure) {
             var allocator = `Memory.Allocatable Tests`.Surface.Offset().allocator()
             _ = allocator.allocate(count: Memory.Address.Count(UInt(8)), alignment: .`8`)
