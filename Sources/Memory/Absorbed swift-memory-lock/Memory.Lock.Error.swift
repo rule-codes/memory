@@ -18,19 +18,27 @@
     extension Memory.Lock.Error: CustomStringConvertible {
 
         public var description: Swift::String {
+            let call: Swift::String
+            let code: Error::Error.Code
             switch self {
-            case .lock(let code):
-                return "mlock failed: \(code)"
+            case .lock(let failure):
+                (call, code) = ("mlock", failure)
 
-            case .unlock(let code):
-                return "munlock failed: \(code)"
+            case .unlock(let failure):
+                (call, code) = ("munlock", failure)
 
-            case .lockAll(let code):
-                return "mlockall failed: \(code)"
+            case .lockAll(let failure):
+                (call, code) = ("mlockall", failure)
 
-            case .unlockAll(let code):
-                return "munlockall failed: \(code)"
+            case .unlockAll(let failure):
+                (call, code) = ("munlockall", failure)
             }
+            var text = Swift::String()
+            text.reserveCapacity(48)
+            text.append(call)
+            text.append(" failed: ")
+            text.append(code.description)
+            return text
         }
     }
 #endif
