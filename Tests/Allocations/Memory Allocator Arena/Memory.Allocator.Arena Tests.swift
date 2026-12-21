@@ -73,7 +73,11 @@
             var arena = Self.arena()
             Self.record("Memory.Allocator.Arena.allocate(count:alignment:)", expected: 0) {
                 arena.reset()
-                Benchmark.consume(try? arena.allocate(count: Self.slot, alignment: .`16`))
+                do throws(Arena.Error) {
+                    Benchmark.consume(try arena.allocate(count: Self.slot, alignment: .`16`))
+                } catch {
+                    preconditionFailure("the arena holds the slot: \(error)")
+                }
             }
         }
 

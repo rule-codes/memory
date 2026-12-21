@@ -44,7 +44,11 @@
         func `Memory.Address.init from an optional raw pointer makes no allocation`() {
             let pointer: UnsafeRawPointer? = unsafe UnsafeRawPointer(Self.start)
             Self.record("Memory.Address.init(_: UnsafeRawPointer?)", expected: 0) {
-                Benchmark.consume(unsafe try? Memory.Address(pointer))
+                do throws(Memory.Address.Memory::Error) {
+                    Benchmark.consume(unsafe try Memory.Address(pointer))
+                } catch {
+                    preconditionFailure("the pointer is not null: \(error)")
+                }
             }
         }
 
@@ -52,7 +56,11 @@
         func `Memory.Address.init from an optional typed pointer makes no allocation`() {
             let pointer: UnsafePointer<Int>? = unsafe UnsafePointer(Self.integers)
             Self.record("Memory.Address.init(_: UnsafePointer<T>?)", expected: 0) {
-                Benchmark.consume(unsafe try? Memory.Address(pointer))
+                do throws(Memory.Address.Memory::Error) {
+                    Benchmark.consume(unsafe try Memory.Address(pointer))
+                } catch {
+                    preconditionFailure("the pointer is not null: \(error)")
+                }
             }
         }
 
@@ -60,7 +68,11 @@
         func `Memory.Address.init from an optional mutable typed pointer makes no allocation`() {
             let pointer: UnsafeMutablePointer<Int>? = unsafe Self.integers
             Self.record("Memory.Address.init(_: UnsafeMutablePointer<T>?)", expected: 0) {
-                Benchmark.consume(unsafe try? Memory.Address(pointer))
+                do throws(Memory.Address.Memory::Error) {
+                    Benchmark.consume(unsafe try Memory.Address(pointer))
+                } catch {
+                    preconditionFailure("the pointer is not null: \(error)")
+                }
             }
         }
 
@@ -68,7 +80,11 @@
         func `Memory.Address.init from an optional mutable raw pointer makes no allocation`() {
             let pointer: UnsafeMutableRawPointer? = unsafe Self.start
             Self.record("Memory.Address.init(_: UnsafeMutableRawPointer?)", expected: 0) {
-                Benchmark.consume(unsafe try? Memory.Address(pointer))
+                do throws(Memory.Address.Memory::Error) {
+                    Benchmark.consume(unsafe try Memory.Address(pointer))
+                } catch {
+                    preconditionFailure("the pointer is not null: \(error)")
+                }
             }
         }
 
@@ -172,7 +188,11 @@
         func `Memory.Shift.init from a bit count makes no allocation`() {
             let count = Index<Bit>.Count(_unchecked: Cardinal(UInt(12)))
             Self.record("Memory.Shift.init(_:)", expected: 0) {
-                Benchmark.consume(try? Memory.Shift(count))
+                do throws(Memory.Shift.Error) {
+                    Benchmark.consume(try Memory.Shift(count))
+                } catch {
+                    preconditionFailure("a shift of 12 bits is valid: \(error)")
+                }
             }
         }
     }

@@ -108,7 +108,11 @@
             var pool = Self.pool()
             Self.record("Memory.Allocator.Pool.allocate()", expected: 0) {
                 pool.reset()
-                Benchmark.consume(try? pool.allocate())
+                do throws(Pool.Error) {
+                    Benchmark.consume(try pool.allocate())
+                } catch {
+                    preconditionFailure("the pool holds a free slot: \(error)")
+                }
             }
         }
 
@@ -116,8 +120,11 @@
         func `Memory.Allocator.Pool.deallocate(at:) makes no allocation`() {
             var pool = Self.pool()
             Self.record("Memory.Allocator.Pool.deallocate(at:)", expected: 0) {
-                if let slot = try? pool.allocate() {
-                    Benchmark.consume(try? pool.deallocate(at: slot))
+                do throws(Pool.Error) {
+                    let slot = try pool.allocate()
+                    Benchmark.consume(try pool.deallocate(at: slot))
+                } catch {
+                    preconditionFailure("the pool holds a free slot: \(error)")
                 }
             }
         }
@@ -126,9 +133,12 @@
         func `Memory.Allocator.Pool.deallocate(_:) makes no allocation`() {
             var pool = Self.pool()
             Self.record("Memory.Allocator.Pool.deallocate(_:)", expected: 0) {
-                if let slot = try? pool.allocate() {
+                do throws(Pool.Error) {
+                    let slot = try pool.allocate()
                     let pointer = unsafe pool.pointer(at: slot)
-                    Benchmark.consume(unsafe try? pool.deallocate(pointer))
+                    Benchmark.consume(unsafe try pool.deallocate(pointer))
+                } catch {
+                    preconditionFailure("the pool holds a free slot: \(error)")
                 }
             }
         }
@@ -163,7 +173,11 @@
             var pool = Self.pool()
             Self.record("Memory.Allocator.Pool.allocate(count:alignment:)", expected: 0) {
                 pool.reset()
-                Benchmark.consume(try? pool.allocate(count: Self.slot, alignment: .`16`))
+                do throws(Pool.Error) {
+                    Benchmark.consume(try pool.allocate(count: Self.slot, alignment: .`16`))
+                } catch {
+                    preconditionFailure("the pool holds a free slot: \(error)")
+                }
             }
         }
 
@@ -171,8 +185,11 @@
         func `Memory.Allocator.Pool.deallocate(_:count:alignment:) makes no allocation`() {
             var pool = Self.pool()
             Self.record("Memory.Allocator.Pool.deallocate(_:count:alignment:)", expected: 0) {
-                if let address = try? pool.allocate(count: Self.slot, alignment: .`16`) {
+                do throws(Pool.Error) {
+                    let address = try pool.allocate(count: Self.slot, alignment: .`16`)
                     pool.deallocate(address, count: Self.slot, alignment: .`16`)
+                } catch {
+                    preconditionFailure("the pool holds a free slot: \(error)")
                 }
             }
         }

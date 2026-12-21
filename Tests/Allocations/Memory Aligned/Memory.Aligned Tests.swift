@@ -30,14 +30,22 @@
         @Test
         func `Memory.Aligned.init(byteCount:alignment:growth:) makes its one allocation`() {
             Self.record("Memory.Aligned.init(byteCount:alignment:growth:)", expected: 1) {
-                Benchmark.consume(try? Memory.Aligned(byteCount: Self.small, alignment: .`16`))
+                do throws(Memory.Aligned.Error) {
+                    Benchmark.consume(try Memory.Aligned(byteCount: Self.small, alignment: .`16`))
+                } catch {
+                    preconditionFailure("the region is made: \(error)")
+                }
             }
         }
 
         @Test
         func `Memory.Aligned.zeroed(byteCount:alignment:growth:) makes its one allocation`() {
             Self.record("Memory.Aligned.zeroed(byteCount:alignment:growth:)", expected: 1) {
-                Benchmark.consume(try? Memory.Aligned.zeroed(byteCount: Self.small, alignment: .`16`))
+                do throws(Memory.Aligned.Error) {
+                    Benchmark.consume(try Memory.Aligned.zeroed(byteCount: Self.small, alignment: .`16`))
+                } catch {
+                    preconditionFailure("the region is made: \(error)")
+                }
             }
         }
 
@@ -45,7 +53,11 @@
         func `Memory.Aligned.reserve(minimum:) makes one allocation past that of the region it grows`() {
             Self.record("Memory.Aligned.reserve(minimum:)", expected: 2) {
                 var aligned = Self.aligned()
-                Benchmark.consume(try? aligned.reserve(minimum: Self.large))
+                do throws(Memory.Aligned.Error) {
+                    Benchmark.consume(try aligned.reserve(minimum: Self.large))
+                } catch {
+                    preconditionFailure("the region is made: \(error)")
+                }
                 Benchmark.consume(aligned)
             }
         }
@@ -63,7 +75,11 @@
         func `Memory.Aligned.replace(minimum:) makes one allocation past that of the region it replaces`() {
             Self.record("Memory.Aligned.replace(minimum:)", expected: 2) {
                 var aligned = Self.aligned()
-                Benchmark.consume(try? aligned.replace(minimum: Self.large))
+                do throws(Memory.Aligned.Error) {
+                    Benchmark.consume(try aligned.replace(minimum: Self.large))
+                } catch {
+                    preconditionFailure("the region is made: \(error)")
+                }
                 Benchmark.consume(aligned)
             }
         }
