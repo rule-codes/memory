@@ -22,23 +22,6 @@
         }
 
         @inlinable
-        public mutating func reserve(
-            __unchecked: Void = (),
-            minimum: Index<Byte>.Count
-        ) {
-            guard minimum > count else { return }
-
-            do throws(Self.Error) {
-                try reallocate(
-                    to: try growthCapacity(minimum: minimum),
-                    preserving: true
-                )
-            } catch {
-                preconditionFailure("Aligned region reallocation failed: \(error)")
-            }
-        }
-
-        @inlinable
         public mutating func replace(
             minimum: Index<Byte>.Count
         ) throws(Self.Error) {

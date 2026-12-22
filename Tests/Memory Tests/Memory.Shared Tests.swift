@@ -45,4 +45,24 @@
             }
         }
     }
+
+    extension `Memory.Shared Tests` {
+        @Suite
+        struct `Access and options of shared memory` {
+            @Test
+            func `both is read and write`() {
+                let (read, write, both): (Memory.Shared.Access, Memory.Shared.Access, Memory.Shared.Access) = (.read, .write, .both)
+                #expect(read.read && !read.write)
+                #expect(!write.read && write.write)
+                #expect(both.read && both.write)
+            }
+
+            @Test
+            func `each option is a bit of its own`() {
+                let options: Memory.Shared.Options = [.create, .truncate]
+                #expect(options.contains(.create) && options.contains(.truncate))
+                #expect(!options.contains(.exclusive))
+            }
+        }
+    }
 #endif

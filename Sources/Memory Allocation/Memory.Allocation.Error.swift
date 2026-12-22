@@ -1,7 +1,7 @@
 extension Memory.Allocation {
 
     // UNFROZEN: the failures of allocation may grow.
-    public enum Error: Swift.Error, Sendable, Equatable, Hashable {
+    public enum Error: Swift.Error, Equatable, Hashable {
 
         case exhausted
     }

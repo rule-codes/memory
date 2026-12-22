@@ -43,6 +43,7 @@
                         count: Self.count(UInt(raw.count))
                     )
                     unsafe buffer[Self.address(1)] = 9
+                    #expect(unsafe buffer[Self.address(1)] == 9)
                 }
 
                 #expect(bytes == [1, 9, 3, 4])

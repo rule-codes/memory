@@ -14,13 +14,6 @@ extension Memory.Address {
     @inlinable
     // swift-linter:disable:next unsafe pointer in public signature
     // REASON: Memory.Address is the typed form of a machine address; converting it from and to the standard library's pointers is what it is for.
-    public init<T: ~Copyable>(_ pointer: UnsafePointer<T>) {
-        unsafe self.init(UnsafeRawPointer(pointer))
-    }
-
-    @inlinable
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: Memory.Address is the typed form of a machine address; converting it from and to the standard library's pointers is what it is for.
     public init<T: ~Copyable>(_ pointer: UnsafeMutablePointer<T>) {
         unsafe self.init(UnsafeRawPointer(pointer))
     }

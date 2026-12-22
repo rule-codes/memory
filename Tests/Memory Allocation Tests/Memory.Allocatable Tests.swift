@@ -88,3 +88,16 @@ extension `Memory.Allocatable Tests`.Surface.`Edge Case` {
         }
     }
 }
+
+extension `Memory.Allocatable Tests`.Surface.Integration {
+    @Test func `a passthrough serves its region again after it is given back`() {
+        var allocator = `Memory.Allocatable Tests`.Surface.Region(
+            byteCount: Memory.Address.Count(UInt(64)),
+            alignment: .`16`
+        ).allocator()
+        let count = Memory.Address.Count(UInt(64))
+        let first = allocator.allocate(count: count, alignment: .`16`)
+        allocator.deallocate(first, count: count, alignment: .`16`)
+        #expect(allocator.allocate(count: count, alignment: .`16`) == first)
+    }
+}

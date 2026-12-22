@@ -17,14 +17,6 @@
         }
 
         @Test
-        func `Memory.Address.init from a typed pointer makes no allocation`() {
-            let pointer = unsafe UnsafePointer(Self.integers)
-            Self.record("Memory.Address.init(_: UnsafePointer<T>)", expected: 0) {
-                Benchmark.consume(unsafe Memory.Address(pointer))
-            }
-        }
-
-        @Test
         func `Memory.Address.init from a mutable typed pointer makes no allocation`() {
             let pointer = unsafe Self.integers
             Self.record("Memory.Address.init(_: UnsafeMutablePointer<T>)", expected: 0) {

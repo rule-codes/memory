@@ -98,28 +98,6 @@
 
     extension Memory.Aligned {
 
-        @inlinable
-        public func withSpan<R, E: Swift.Error>(
-            _ body: (Span.Raw) throws(E) -> R
-        ) throws(E) -> R {
-            let span: Span.Raw = unsafe .init(_unsafeStart: UnsafeRawPointer(bytePointer), byteCount: count)
-            return try body(span)
-        }
-
-        @inlinable
-        public mutating func withMutableSpan<R, E: Swift.Error>(
-            _ body: (inout Span.Raw.Mutable) throws(E) -> R
-        ) throws(E) -> R {
-            var span: Span.Raw.Mutable = unsafe .init(
-                _unsafeStart: UnsafeMutableRawPointer(bytePointer),
-                byteCount: count
-            )
-            return try body(&span)
-        }
-    }
-
-    extension Memory.Aligned {
-
         public typealias Scalar = Int
     }
 
@@ -140,107 +118,6 @@
             @_lifetime(&self)
             mutating get {
                 unsafe Span<Byte>.Mutable(_unsafeStart: bytePointer, count: count)
-            }
-        }
-    }
-#endif
-
-#if Growth
-    public import Index
-    import Ordinal
-
-    extension Memory.Aligned {
-
-        @inlinable
-        public subscript(index: Index<Byte>) -> Byte {
-            get {
-                precondition(index < count, "index out of bounds")
-                return unsafe bytePointer[Int(bitPattern: index)]
-            }
-            set {
-                precondition(index < count, "index out of bounds")
-                unsafe bytePointer[Int(bitPattern: index)] = newValue
-            }
-        }
-    }
-
-    extension Memory.Aligned {
-
-        @inlinable
-        public mutating func copy(
-            from source: Swift.Span<Byte>,
-            at index: Index<Byte> = .zero
-        ) {
-            let offset = Int(bitPattern: index)
-            precondition(offset + source.count <= Int(bitPattern: count))
-            var destination = mutableSpan
-            for position in source.indices {
-                destination[offset + position] = source[position]
-            }
-        }
-    }
-
-    extension Memory.Aligned {
-
-        @inlinable
-        public mutating func zero() {
-            unsafe bytePointer.initialize(repeating: Byte(bitPattern: 0), count: Int(bitPattern: count))
-        }
-
-        @inlinable
-        public mutating func zero(range: Swift.Range<Int>) {
-            precondition(range.lowerBound >= 0 && range.upperBound <= Int(bitPattern: count))
-            var destination = mutableSpan
-            for position in range {
-                destination[position] = Byte(bitPattern: 0)
-            }
-        }
-
-        @inlinable
-        public mutating func zero(from index: Index<Byte>) {
-            let offset = Int(bitPattern: index)
-            let size = Int(bitPattern: count)
-            precondition(offset <= size)
-            zero(range: offset..<size)
-        }
-    }
-#endif
-
-#if Growth
-    public import Index
-    import Ordinal
-
-    extension Memory.Aligned {
-
-        @inlinable
-        public subscript(range: Swift.Range<Int>) -> Swift.Span<Byte> {
-            @_lifetime(borrow self)
-            borrowing get {
-                bytes.extracting(range)
-            }
-        }
-
-        @inlinable
-        public subscript(range: PartialRangeFrom<Int>) -> Swift.Span<Byte> {
-            @_lifetime(borrow self)
-            borrowing get {
-                bytes.extracting(range.lowerBound..<Int(bitPattern: count))
-            }
-        }
-
-        @inlinable
-        public subscript(range: PartialRangeUpTo<Int>) -> Swift.Span<Byte> {
-            @_lifetime(borrow self)
-            borrowing get {
-                bytes.extracting(0..<range.upperBound)
-            }
-        }
-
-        @inlinable
-        public subscript(range: PartialRangeThrough<Int>) -> Swift.Span<Byte> {
-            @_lifetime(borrow self)
-            borrowing get {
-                bytes.extracting(0...range.upperBound)
             }
         }
     }

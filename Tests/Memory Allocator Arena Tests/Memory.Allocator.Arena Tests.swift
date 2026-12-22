@@ -201,4 +201,18 @@
             }
         }
     }
+
+    extension `Memory.Allocator.Arena Tests`.`Arena allocations preserve absolute alignment and capacity` {
+        @Test
+        func `only a reset gives an arena its memory back`() throws {
+            var arena = Memory.Allocator<Memory.Heap>.Arena(Memory.Heap(byteCount: 64, alignment: .`16`))
+            let first = try arena.allocate(count: 64, alignment: .`16`)
+            arena.deallocate(first, count: 64, alignment: .`16`)
+            #expect(arena.remaining == .zero)
+
+            arena.reset()
+            #expect(arena.allocated == .zero)
+            #expect(try arena.allocate(count: 64, alignment: .`16`) == first)
+        }
+    }
 #endif

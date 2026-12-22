@@ -15,4 +15,27 @@
             }
         }
     }
+
+    extension Memory.Lock.Test {
+        @Test func `a token releases once, by hand or when it goes`() {
+            var released = 0
+            do {
+                var token = Memory.Lock.Token { released += 1 }
+                token.release()
+                token.release()
+                #expect(released == 1)
+            }
+            #expect(released == 1)
+            do { _ = Memory.Lock.Token { released += 1 } }
+            #expect(released == 2)
+        }
+
+        @Test func `options hold the options they are made of`() {
+            let (current, future) = (Memory.Lock.All.Options(rawValue: 1), Memory.Lock.All.Options(rawValue: 2))
+            let both = current | future
+            #expect(both.rawValue == 3)
+            #expect(both.contains(current) && both.contains(future))
+            #expect(!current.contains(both))
+        }
+    }
 #endif

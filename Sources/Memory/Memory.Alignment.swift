@@ -2,7 +2,7 @@ public import Tagged
 
 extension Memory {
 
-    @frozen public struct Alignment: Sendable, Equatable, Hashable {
+    @frozen public struct Alignment: Equatable, Hashable {
 
         public let shift: Memory.Shift
     }

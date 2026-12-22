@@ -129,3 +129,21 @@ extension `Memory.Pool Tests`.Test {
         #expect(Memory.Alignment.`4`.isAligned(address.bitPattern))
     }
 }
+
+extension `Memory.Pool Tests`.Test {
+
+    @Test func `a reset pool serves every slot again`() throws {
+        var pool = try `Memory.Pool Tests`.Test.pool()
+        var first: [UInt] = []
+        while !pool.isExhausted { first.append(Int(bitPattern: try pool.allocate()).magnitude) }
+        #expect(pool.available == .zero)
+        #expect(throws: Memory.Pool.Error.exhausted(capacity: pool.capacity)) { _ = try pool.allocate() }
+
+        pool.reset()
+        #expect(pool.allocated == .zero)
+        #expect(pool.available == pool.capacity)
+        var second: [UInt] = []
+        while !pool.isExhausted { second.append(Int(bitPattern: try pool.allocate()).magnitude) }
+        #expect(second == first)
+    }
+}

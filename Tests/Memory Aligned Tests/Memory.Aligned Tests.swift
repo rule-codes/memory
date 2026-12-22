@@ -38,4 +38,18 @@
             #expect(buffer.bytes[3].bitPattern == 4)
         }
     }
+
+    extension `Memory.Aligned Tests`.Integration {
+        @Test
+        func `the span shows what was written through the mutable span`() throws {
+            var buffer = try Memory.Aligned.zeroed(byteCount: 4, alignment: try Memory.Alignment(8))
+            do {
+                var bytes = buffer.mutableSpan
+                bytes[2] = Byte(bitPattern: 9)
+            }
+            let span = buffer.span
+            #expect(span.count == 4)
+            #expect(span[1].bitPattern == 0 && span[2].bitPattern == 9)
+        }
+    }
 #endif

@@ -63,15 +63,6 @@
         }
 
         @Test
-        func `Memory.Aligned.reserve(__unchecked:minimum:) makes one allocation past that of the region it grows`() {
-            Self.record("Memory.Aligned.reserve(__unchecked:minimum:)", expected: 2) {
-                var aligned = Self.aligned()
-                aligned.reserve(__unchecked: (), minimum: Self.large)
-                Benchmark.consume(aligned)
-            }
-        }
-
-        @Test
         func `Memory.Aligned.replace(minimum:) makes one allocation past that of the region it replaces`() {
             Self.record("Memory.Aligned.replace(minimum:)", expected: 2) {
                 var aligned = Self.aligned()
@@ -113,95 +104,6 @@
             var aligned = Self.aligned()
             Self.record("Memory.Aligned.mutableSpan", expected: 0) {
                 Benchmark.consume(aligned.mutableSpan.count)
-            }
-        }
-
-        @Test
-        func `Memory.Aligned.withSpan(_:) makes no allocation`() {
-            let aligned = Self.aligned()
-            Self.record("Memory.Aligned.withSpan(_:)", expected: 0) {
-                Benchmark.consume(aligned.withSpan { span in span.byteCount })
-            }
-        }
-
-        @Test
-        func `Memory.Aligned.withMutableSpan(_:) makes no allocation`() {
-            var aligned = Self.aligned()
-            Self.record("Memory.Aligned.withMutableSpan(_:)", expected: 0) {
-                Benchmark.consume(aligned.withMutableSpan { span in span.byteCount })
-            }
-        }
-
-        @Test
-        func `Memory.Aligned subscript by index makes no allocation`() {
-            let aligned = Self.aligned()
-            Self.record("Memory.Aligned.subscript(_: Index<Byte>)", expected: 0) {
-                Benchmark.consume(aligned[.zero])
-            }
-        }
-
-        @Test
-        func `Memory.Aligned.copy(from:at:) makes no allocation`() {
-            var aligned = Self.aligned()
-            let source = Self.aligned()
-            Self.record("Memory.Aligned.copy(from:at:)", expected: 0) {
-                aligned.copy(from: source.bytes)
-            }
-        }
-
-        @Test
-        func `Memory.Aligned.zero() makes no allocation`() {
-            var aligned = Self.aligned()
-            Self.record("Memory.Aligned.zero()", expected: 0) {
-                aligned.zero()
-            }
-        }
-
-        @Test
-        func `Memory.Aligned.zero(range:) makes no allocation`() {
-            var aligned = Self.aligned()
-            Self.record("Memory.Aligned.zero(range:)", expected: 0) {
-                aligned.zero(range: 0..<8)
-            }
-        }
-
-        @Test
-        func `Memory.Aligned.zero(from:) makes no allocation`() {
-            var aligned = Self.aligned()
-            Self.record("Memory.Aligned.zero(from:)", expected: 0) {
-                aligned.zero(from: .zero)
-            }
-        }
-
-        @Test
-        func `Memory.Aligned subscript by range makes no allocation`() {
-            let aligned = Self.aligned()
-            Self.record("Memory.Aligned.subscript(_: Swift.Range<Int>)", expected: 0) {
-                Benchmark.consume(aligned[0..<8].count)
-            }
-        }
-
-        @Test
-        func `Memory.Aligned subscript by range from makes no allocation`() {
-            let aligned = Self.aligned()
-            Self.record("Memory.Aligned.subscript(_: PartialRangeFrom<Int>)", expected: 0) {
-                Benchmark.consume(aligned[8...].count)
-            }
-        }
-
-        @Test
-        func `Memory.Aligned subscript by range up to makes no allocation`() {
-            let aligned = Self.aligned()
-            Self.record("Memory.Aligned.subscript(_: PartialRangeUpTo<Int>)", expected: 0) {
-                Benchmark.consume(aligned[..<8].count)
-            }
-        }
-
-        @Test
-        func `Memory.Aligned subscript by range through makes no allocation`() {
-            let aligned = Self.aligned()
-            Self.record("Memory.Aligned.subscript(_: PartialRangeThrough<Int>)", expected: 0) {
-                Benchmark.consume(aligned[...7].count)
             }
         }
     }

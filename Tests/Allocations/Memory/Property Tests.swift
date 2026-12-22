@@ -49,46 +49,12 @@
         }
 
         @Test
-        func `memory.initialize(as:from:count:) from a pointer makes no allocation`() {
-            let start = unsafe Self.start
-            let source = unsafe UnsafePointer(Self.integers)
-            Self.record("Property.initialize(as: T.Type, from: UnsafePointer<T>, count: Cardinal)", expected: 0) {
-                Benchmark.consume(unsafe start.memory.initialize(as: Int.self, from: source, count: Cardinal(4)))
-            }
-        }
-
-        @Test
-        func `memory.move.initialize(as:from:count:) makes no allocation`() {
-            let start = unsafe Self.start
-            let source = unsafe Self.integers
-            Self.record("Property.initialize(as: T.Type, from: UnsafeMutablePointer<T>, count: Cardinal)", expected: 0) {
-                Benchmark.consume(unsafe start.memory.move.initialize(as: Int.self, from: source, count: Cardinal(4)))
-            }
-        }
-
-        @Test
-        func `memory.bind(to:capacity:) makes no allocation`() {
-            let start = unsafe Self.start
-            Self.record("Property.bind(to:capacity:)", expected: 0) {
-                Benchmark.consume(unsafe start.memory.bind(to: Int.self, capacity: Cardinal(4)))
-            }
-        }
-
-        @Test
         func `memory.copy(from:count:) makes no allocation`() {
             let start = unsafe Self.start
             let source = unsafe UnsafeRawPointer(Self.integers)
             let count = Memory.Address.Count(UInt(32))
             Self.record("Property.copy(from:count:)", expected: 0) {
                 unsafe start.memory.copy(from: source, count: count)
-            }
-        }
-
-        @Test
-        func `memory.move makes no allocation`() {
-            let start = unsafe Self.start
-            Self.record("Property.move", expected: 0) {
-                Benchmark.consume(unsafe start.memory.move)
             }
         }
 

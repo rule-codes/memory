@@ -81,3 +81,12 @@ extension `Memory.Shift Tests`.`Memory shifts preserve powers masks and carrier 
         }
     }
 }
+
+extension `Memory.Shift Tests`.`Memory shifts preserve powers masks and carrier width validation` {
+    @Test
+    func `equal shifts are one member of a set, and alignments order by size`() throws {
+        #expect(Set([Memory.Shift.three, try Memory.Shift(3), .twelve]).count == 2)
+        #expect(Memory.Alignment.`4` < .`8`)
+        #expect(!(Memory.Alignment.`8` < .`8`))
+    }
+}

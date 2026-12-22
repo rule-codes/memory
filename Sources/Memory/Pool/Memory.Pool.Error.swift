@@ -4,7 +4,7 @@ public import Tagged
 
 extension Memory.Pool {
     // UNFROZEN: the failures of a pool grow with its checks.
-    public enum Error: Swift.Error, Equatable, Sendable {
+    public enum Error: Swift.Error, Equatable {
         case exhausted(capacity: Count)
 
         case slotSizeTooSmall(requested: Memory.Address.Count, minimum: Memory.Address.Count)

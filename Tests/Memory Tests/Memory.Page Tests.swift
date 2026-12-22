@@ -16,5 +16,10 @@ extension `Memory.Page Tests` {
             let capacity = Memory.Capacity(_unchecked: Cardinal(UInt.max))
             #expect(UInt64(capacity) == UInt64(UInt.max))
         }
+
+        @Test func `a page size and a capacity convert to Int`() {
+            #expect(Int(Memory.Page.Size(_unchecked: Cardinal(4096 as UInt))) == 4096)
+            #expect(Int(Memory.Capacity(_unchecked: Cardinal(1 << 40 as UInt))) == 1 << 40)
+        }
     }
 }

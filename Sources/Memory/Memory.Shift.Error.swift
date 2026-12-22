@@ -1,6 +1,6 @@
 extension Memory.Shift {
 
-    @frozen public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Equatable {
 
         case outOfRange(value: Int, maximum: UInt8)
     }

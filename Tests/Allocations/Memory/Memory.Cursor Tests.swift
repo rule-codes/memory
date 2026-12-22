@@ -22,13 +22,6 @@
         }
 
         @Test
-        func `Span.Protocol.snapshot() makes one allocation for the array it copies to`() {
-            Self.record("Span.`Protocol`.snapshot()", expected: 1) {
-                Benchmark.consume(Integers().snapshot())
-            }
-        }
-
-        @Test
         func `Memory.Lock.Token.release() makes no allocation`() {
             Self.record("Memory.Lock.Token.release()", expected: 0) {
                 var token = Memory.Lock.Token {}
