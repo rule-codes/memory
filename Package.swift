@@ -63,7 +63,6 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/growth", branch: "main"),
         .package(url: "https://github.com/rule-codes/index", branch: "main"),
         .package(url: "https://github.com/rule-codes/ratio", branch: "main", traits: ["Difference"]),
-        .package(url: "https://github.com/rule-codes/difference", branch: "main"),
     ],
     targets: [
         .target(
@@ -83,7 +82,6 @@ let package = Package(
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Index", package: "index"),
                 .product(name: "Ratio", package: "ratio"),
-                .product(name: "Difference", package: "difference"),
             ],
             path: "Sources/Memory"
         ),
@@ -170,7 +168,6 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .target(name: "Memory"),
                 .target(name: "Memory Allocation"),
-                .product(name: "Tagged", package: "tagged"),
             ]
         ),
         .testTarget(
