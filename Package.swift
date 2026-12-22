@@ -174,7 +174,7 @@ let package = Package(
             name: "Memory Aligned Tests",
             dependencies: [
                 .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Growth", package: "growth"),
+                .product(name: "Growth", package: "growth", condition: .when(traits: ["Growth"])),
                 .product(name: "Index", package: "index"),
                 .target(name: "Memory"),
                 .target(name: "Memory Aligned"),
