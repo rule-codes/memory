@@ -32,6 +32,14 @@ extension Memory.Alignment {
 
 extension Memory.Alignment {
 
+    @inlinable
+    public init<Value: ~Copyable & ~Escapable>(of _: Value.Type) {
+        self.init(uncheckedShift: UInt8(MemoryLayout<Value>.alignment.trailingZeroBitCount))
+    }
+}
+
+extension Memory.Alignment {
+
     public static let byte = Memory.Alignment(uncheckedShift: 0)
 
     public static let `1` = Memory.Alignment(uncheckedShift: 0)
