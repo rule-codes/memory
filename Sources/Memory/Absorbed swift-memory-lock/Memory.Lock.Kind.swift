@@ -1,7 +1,7 @@
 #if Lock
     extension Memory.Lock {
 
-        @frozen public enum Kind: Sendable, Equatable, Hashable {
+        @frozen public enum Kind: Equatable, Hashable {
 
             case shared
 

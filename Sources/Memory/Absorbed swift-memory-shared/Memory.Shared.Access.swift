@@ -1,7 +1,7 @@
 #if Shared
     extension Memory.Shared {
 
-        @frozen public struct Access: Sendable, Hashable {
+        @frozen public struct Access: Hashable {
 
             public let read: Bool
 

@@ -1,7 +1,7 @@
 #if Map
     extension Memory.Map {
 
-        @frozen public struct Access: OptionSet, Sendable, Hashable {
+        @frozen public struct Access: OptionSet, Hashable {
 
             public let rawValue: Int
 

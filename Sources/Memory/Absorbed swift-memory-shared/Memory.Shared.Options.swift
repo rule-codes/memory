@@ -1,7 +1,7 @@
 #if Shared
     extension Memory.Shared {
 
-        @frozen public struct Options: OptionSet, Sendable, Hashable {
+        @frozen public struct Options: OptionSet, Hashable {
 
             public let rawValue: UInt8
 

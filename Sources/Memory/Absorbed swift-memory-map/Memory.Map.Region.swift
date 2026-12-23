@@ -2,7 +2,7 @@
     extension Memory.Map {
 
         @safe
-        @frozen public struct Region: Sendable {
+        @frozen public struct Region {
 
             public let base: Memory.Address
 

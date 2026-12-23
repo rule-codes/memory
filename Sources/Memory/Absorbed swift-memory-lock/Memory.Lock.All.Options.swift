@@ -1,7 +1,7 @@
 #if Lock
     extension Memory.Lock.All {
 
-        @frozen public struct Options: Sendable, Equatable, Hashable {
+        @frozen public struct Options: Equatable, Hashable {
             public let rawValue: Int32
 
             @inlinable

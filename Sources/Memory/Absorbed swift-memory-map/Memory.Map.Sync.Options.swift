@@ -1,7 +1,7 @@
 #if Map
     extension Memory.Map.Sync {
 
-        @frozen public struct Options: Sendable, Equatable, Hashable {
+        @frozen public struct Options: Equatable, Hashable {
             public let rawValue: Int32
 
             @inlinable
