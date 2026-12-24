@@ -77,6 +77,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Memory.Foreign` (struct)
 - `Memory.Growable` (protocol)
 - `Memory.Heap` (struct)
+- `Memory.Layout` (struct)
+- `Memory.Layout.Error` (enum)
 - `Memory.Lock` (enum)
 - `Memory.Lock.All` (enum)
 - `Memory.Lock.All.Options` (struct)
@@ -101,7 +103,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Memory.Map.Sharing` (enum)
 - `Memory.Map.Sync` (enum)
 - `Memory.Map.Sync.Options` (struct)
-- `Memory.Move` (enum)
 - `Memory.Page` (enum)
 - `Memory.Page.Size` (typealias)
 - `Memory.Physical` (enum)
@@ -120,9 +121,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Memory.Shift.Domain` (typealias)
 - `Memory.Shift.Error` (enum)
 - `Memory.Shift.Underlying` (typealias)
-- `Memory.Snapshot` (enum)
-- `Memory.Snapshot.Cursor` (struct)
-- `Memory.Snapshot.Cursor.Failure` (typealias)
 - `Tagged.Error` (enum)
 
 ### Memory_Aligned
