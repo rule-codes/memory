@@ -9,10 +9,11 @@ extension Memory.Heap {
         guard let count = Int(exactly: byteCount.underlying.rawValue) else {
             preconditionFailure("Memory.Heap byte count exceeds Int.max")
         }
-        let raw = UnsafeMutableRawPointer.allocate(
-            byteCount: count,
-            alignment: alignment.magnitude(as: Int.self)
-        )
+        let alignment = alignment.magnitude(as: Int.self)
+        let raw =
+            count == 0
+            ? unsafe UnsafeMutableRawPointer(bitPattern: alignment).unsafelyUnwrapped
+            : UnsafeMutableRawPointer.allocate(byteCount: count, alignment: alignment)
         unsafe self.init(adopting: raw, capacity: byteCount)
     }
 }

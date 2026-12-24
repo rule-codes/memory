@@ -60,3 +60,16 @@ extension `Memory.Heap Tests`.`Heap allocation preserves byte capacity and stabl
         #expect(heap.capacity.underlying == 1)
     }
 }
+
+extension `Memory.Heap Tests` {
+    @Suite struct `A heap of zero bytes owns no allocation` {
+        @Test
+        func `every empty heap of one alignment has the alignment as its base`() {
+            let first = Memory.Heap(byteCount: 0, alignment: .`16`)
+            let second = Memory.Heap(byteCount: 0, alignment: .`16`)
+            #expect(first.capacity.underlying == 0)
+            #expect(first.base == second.base)
+            #expect(first.base.underlying.rawValue == 16)
+        }
+    }
+}

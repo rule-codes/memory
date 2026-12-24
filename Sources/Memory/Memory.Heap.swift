@@ -29,7 +29,7 @@ extension Memory {
 
         @inlinable
         deinit {
-
+            guard _capacity != .zero else { return }
             unsafe _base.deallocate()
         }
     }
