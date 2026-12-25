@@ -101,6 +101,7 @@ let package = Package(
                 .target(name: "Memory"),
                 .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Growth"])),
                 .product(name: "Span", package: "span", condition: .when(traits: ["Growth"])),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Growth"])),
             ],
             path: "Sources/Memory Aligned"
         ),
@@ -159,6 +160,7 @@ let package = Package(
                 .product(name: "Span", package: "span"),
                 .target(name: "Memory Test Support"),
                 .target(name: "Memory Foreign Test Support", condition: .when(traits: ["Foreign"])),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["Map"])),
             ],
             path: "Tests/Memory Tests"
         ),
