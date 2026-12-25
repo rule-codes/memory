@@ -16,8 +16,6 @@ extension Memory {
 
         @unsafe
         @inlinable
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: a Memory.Heap owns one raw allocation; adopting it and giving it up hand over that pointer itself.
         public init(adopting base: UnsafeMutableRawPointer, capacity: Memory.Address.Count) {
             precondition(
                 capacity.underlying.rawValue <= UInt(Int.max),
@@ -39,8 +37,6 @@ extension Memory.Heap {
 
     @unsafe
     @inlinable
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: a Memory.Heap owns one raw allocation; adopting it and giving it up hand over that pointer itself.
     public consuming func take() -> (base: UnsafeMutableRawPointer, capacity: Memory.Address.Count) {
 
         let result = unsafe (_base, _capacity)

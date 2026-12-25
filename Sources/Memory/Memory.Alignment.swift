@@ -94,14 +94,12 @@ extension Memory.Alignment {
 
 extension Memory.Alignment {
 
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: alignment is a property of an address, and this checks the pointer a C or system call gave the caller.
+    @unsafe
     public func isAligned(_ pointer: UnsafeRawPointer) -> Bool {
         UInt(bitPattern: pointer) & shift.mask() == 0
     }
 
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: alignment is a property of an address, and this checks the pointer a C or system call gave the caller.
+    @unsafe
     public func isAligned(_ pointer: UnsafeMutableRawPointer) -> Bool {
         UInt(bitPattern: pointer) & shift.mask() == 0
     }

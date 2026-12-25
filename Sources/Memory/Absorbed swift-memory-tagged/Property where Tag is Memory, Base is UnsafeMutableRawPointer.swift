@@ -1,15 +1,13 @@
 #if TaggedMemory
     public import Cardinal
     public import Property
-    public import Tagged
 
     extension Property
     where Tag == Memory, Base == UnsafeMutableRawPointer {
 
+        @unsafe
         @inlinable
         @discardableResult
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: this extends the raw pointer itself: initializing, binding and copying memory at an address.
         public func initialize<T>(
             as type: T.Type,
             repeating value: T,
@@ -22,17 +20,13 @@
             )
         }
 
+        @unsafe
         @inlinable
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: this extends the raw pointer itself: initializing, binding and copying memory at an address.
-        public func copy(
-            from source: UnsafeRawPointer,
-            count: Memory.Address.Count
-        ) {
-            unsafe base.copyMemory(
-                from: source,
-                byteCount: Int(clamping: count)
-            )
+        public func copy(from source: RawSpan) {
+            source.withUnsafeBytes { bytes in
+                guard let start = bytes.baseAddress else { return }
+                unsafe base.copyMemory(from: start, byteCount: bytes.count)
+            }
         }
     }
 #endif

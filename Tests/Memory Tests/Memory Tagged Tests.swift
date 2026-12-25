@@ -84,7 +84,7 @@
             }
 
             @Test
-            func `memory property copies a tagged byte count`() {
+            func `memory property copies the bytes of a span`() {
                 let source: [UInt32] = [11, 22]
                 let byteCount = Self.count(UInt(MemoryLayout<UInt32>.stride * source.count))
                 let destination = unsafe UnsafeMutableRawPointer.allocate(
@@ -93,12 +93,7 @@
                 )
                 defer { unsafe destination.deallocate() }
 
-                source.withUnsafeBytes { sourceBytes in
-                    unsafe destination.memory.copy(
-                        from: sourceBytes.baseAddress!,
-                        count: byteCount
-                    )
-                }
+                unsafe destination.memory.copy(from: source.span.bytes)
 
                 let typed = unsafe destination.assumingMemoryBound(to: UInt32.self)
                 #expect(unsafe typed[0] == 11)

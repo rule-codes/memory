@@ -49,12 +49,11 @@
         }
 
         @Test
-        func `memory.copy(from:count:) makes no allocation`() {
+        func `memory.copy(from:) makes no allocation`() {
             let start = unsafe Self.start
             let source = unsafe UnsafeRawPointer(Self.integers)
-            let count = Memory.Address.Count(UInt(32))
-            Self.record("Property.copy(from:count:)", expected: 0) {
-                unsafe start.memory.copy(from: source, count: count)
+            Self.record("Property.copy(from:)", expected: 0) {
+                unsafe start.memory.copy(from: RawSpan(_unsafeStart: source, byteCount: 32))
             }
         }
 
