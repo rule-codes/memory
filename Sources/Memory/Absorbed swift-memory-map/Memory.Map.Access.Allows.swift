@@ -1,7 +1,7 @@
 #if Map
     extension Memory.Map.Access {
 
-        @frozen public struct Allows {
+        @frozen public struct Allows: Hashable {
             @usableFromInline
             let access: Memory.Map.Access
 

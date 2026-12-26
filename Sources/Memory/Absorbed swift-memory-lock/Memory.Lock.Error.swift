@@ -3,7 +3,7 @@
     extension Memory.Lock {
 
         // UNFROZEN: the failures of locking follow the system calls it wraps and will grow.
-        public enum Error: Swift::Error, Equatable {
+        public enum Error: Swift::Error, Hashable {
 
             case lock(Error::Error.Code)
 

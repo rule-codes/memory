@@ -1,6 +1,6 @@
 extension Memory.Alignment {
 
-    @frozen public enum Error: Swift::Error, Equatable {
+    @frozen public enum Error: Swift::Error, Hashable {
 
         case notPowerOfTwo(Int)
 
