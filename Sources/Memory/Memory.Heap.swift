@@ -12,7 +12,7 @@ extension Memory {
         internal let _base: Memory.Address
 
         @usableFromInline
-        internal let _capacity: Memory.Address.Count
+        internal let _capacity: Extent
 
         @unsafe
         @inlinable
@@ -22,12 +22,12 @@ extension Memory {
             } else {
                 self._base = Memory.Address(_unchecked: Ordinal(1))
             }
-            self._capacity = Memory.Address.Count(UInt(bitPattern: region.count))
+            self._capacity = Extent(clamping: Memory.Address.Count(UInt(bitPattern: region.count)))
         }
 
         @inlinable
         deinit {
-            guard _capacity != .zero else { return }
+            guard _capacity.bytes != 0 else { return }
             unsafe _pointer.deallocate()
         }
     }
@@ -47,7 +47,7 @@ extension Memory.Heap {
     @inlinable
     public consuming func take() -> (base: UnsafeMutableRawPointer, capacity: Memory.Address.Count) {
 
-        let result = unsafe (_pointer, _capacity)
+        let result = unsafe (_pointer, _capacity.count)
         discard self
         return unsafe result
     }
@@ -56,7 +56,7 @@ extension Memory.Heap {
     public var bytes: Swift::RawSpan {
         @_lifetime(borrow self)
         borrowing get {
-            let span = unsafe Swift::RawSpan(_unsafeStart: _pointer, byteCount: Int(bitPattern: _capacity))
+            let span = unsafe Swift::RawSpan(_unsafeStart: _pointer, byteCount: _capacity.bytes)
             return unsafe _overrideLifetime(span, borrowing: self)
         }
     }

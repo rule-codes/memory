@@ -50,10 +50,10 @@
   },
   {
     "place": "Sources/Memory Small/Absorbed swift-memory-small/Memory.Small+Memory.Allocatable.swift init call",
-    "digest": "493d76e6d699eb8a-8482f5540b7d1f77",
+    "digest": "b9b49627b93d00c4-9c54f9b93d1e7d6c",
     "claim": "precondition",
     "reason": "The requirement init(byteCount:alignment:) of Memory.Growable can neither throw nor return nothing. What does not fit inline goes to Memory.Heap, which states the same condition: a count that fits in an Int and an alignment below the sign bit.",
-    "writer": 9740
+    "writer": 10557
   },
   {
     "place": "Sources/Memory/Absorbed swift-memory-tagged/Property where Tag is Memory, Base is UnsafeMutableRawPointer.swift copy unseen",
@@ -71,87 +71,101 @@
   },
   {
     "place": "Sources/Memory/Allocator/Memory.Allocator.Pool.swift _pointer call",
-    "digest": "5b237d8c2f46ec3c-e2d41313e789a022",
+    "digest": "5b237d8c2f46ec3c-e41f6ee63784f9e2",
     "claim": "safe",
     "reason": "The address is not null: Pool.init(carving:slotSize:slotAlignment:) refuses a backing whose base is null or whose end wraps past the last address, and every caller hands over a slot below the capacity: pointer(at:) by its precondition, allocate() by slot < end, deallocate(at:) by the bit it removed.",
-    "writer": 9740
+    "writer": 10557
   },
   {
     "place": "Sources/Memory/Allocator/Memory.Allocator.Pool.swift allocate unseen",
-    "digest": "365ba9b24c5c9f9f-d791f5acb19df8b2",
+    "digest": "365ba9b24c5c9f9f-33b22f9d7baa9b1a",
     "claim": "safe",
     "reason": "loadUnaligned(as:) takes every address, aligned or not. The slot is below the capacity by the guard slot < end, and Pool.init(carving:slotSize:slotAlignment:) refuses slots smaller than an index, so the read stays in the slot.",
-    "writer": 9740
+    "writer": 10557
   },
   {
     "place": "Sources/Memory/Allocator/Memory.Allocator.Pool.swift deallocate unseen",
-    "digest": "6831071ff4e786b5-3ca464be26fdbe6b",
+    "digest": "6831071ff4e786b5-b70b5db6cbdc58b7",
     "claim": "safe",
     "reason": "storeBytes(of:as:) takes every address for an index, a trivial value. The bit removed above shows that allocate() gave the slot out, so it is below the capacity, and Pool.init(carving:slotSize:slotAlignment:) refuses slots smaller than an index.",
-    "writer": 9740
+    "writer": 10557
   },
   {
     "place": "Sources/Memory/Allocator/Memory.Allocator.Pool.swift index arithmetic",
-    "digest": "10930b2f03fa17af-03ca998f8a7482e3",
+    "digest": "10930b2f03fa17af-f563251e50328323",
     "claim": "safe",
     "reason": "The divisor is above 0: _slotStride is a let, and Pool.init(carving:slotSize:slotAlignment:) makes a pool only where its guard slotStride > 0 holds.",
-    "writer": 9740
+    "writer": 10557
   },
   {
     "place": "Sources/Memory/Allocator/Memory.Allocator.Pool.swift pointer precondition",
-    "digest": "0f535e4225f15998-d9c65cd6d0dc6c57",
+    "digest": "0f535e4225f15998-8b9d284e82eb0d07",
     "claim": "precondition",
     "reason": "The requirement pointer(at:) of Memory.Pool.Protocol can neither throw nor return nothing. The exit test 'the slot past the last one has no pointer' holds the first slot that stops.",
-    "writer": 9740
+    "writer": 10557
   },
   {
     "place": "Sources/Memory/Allocator/_PoolBitmap.swift init precondition",
-    "digest": "b2db70568e7e994d-63da33816696b1fa",
+    "digest": "b2db70568e7e994d-2a401b6f5637bb6a",
     "claim": "safe",
     "reason": "The count is 1 or more: it is an unsigned quotient by the width of a word, which is at most UInt.max / 32 and so fits in an Int, plus 1.",
-    "writer": 9740
+    "writer": 10557
   },
   {
     "place": "Sources/Memory/Allocator/_PoolBitmap.swift insert index",
-    "digest": "28afd83a24b3274f-4a5fe8c4792c6ec2",
+    "digest": "28afd83a24b3274f-6b612b44ab30b032",
     "claim": "safe",
     "reason": "Pool.allocate() is the one caller and hands over a slot that its guard slot < end holds below the capacity. init(capacity:) makes capacity / width + 1 words, and position(of:) gives slot / width, which is below that.",
-    "writer": 9740
+    "writer": 10557
   },
   {
     "place": "Sources/Memory/Allocator/_PoolBitmap.swift remove index",
-    "digest": "4eb2dbeea7b8cc39-4a5fe8c4792c6ec2",
+    "digest": "4eb2dbeea7b8cc39-6b612b44ab30b032",
     "claim": "safe",
     "reason": "The guard holds word < words.count before the first read, and position(of:) gives an unsigned quotient by the width of a word, which is not negative as an Int.",
-    "writer": 9740
+    "writer": 10557
   },
   {
     "place": "Sources/Memory/Memory.Heap+Memory.Region.swift init precondition",
-    "digest": "946adff31b764a5d-7e5c3594df40009d",
+    "digest": "57f145e5a85b5ed3-2c501c384f33dbdb",
     "claim": "precondition",
     "reason": "The requirement init(byteCount:alignment:) of Memory.Growable can neither throw nor return nothing. The exit tests 'allocation rejects capacities beyond the signed pointer extent' and 'allocation rejects an alignment that no pointer distance reaches' hold the first count and the alignment that stop.",
-    "writer": 9740
+    "writer": 10557
+  },
+  {
+    "place": "Sources/Memory/Memory.Heap.Extent.swift init unseen",
+    "digest": "187173fa9999cbaa-b9567825027e6f72",
+    "claim": "safe",
+    "reason": "unsafeBitCast(_:to:) stops only where the two sizes differ. The stored parts of Extent take 4 + 2 + 1 + 1 bytes where an Int has 8, and 2 + 1 + 1 where it has 4, without padding. The Int is clamped from an unsigned count, so its highest byte is at most 127 and is one of the 128 cases of Top.",
+    "writer": 10557
+  },
+  {
+    "place": "Sources/Memory/Memory.Heap.Extent.swift bytes unseen",
+    "digest": "c5114348d668a200-036aafbb491163cb",
+    "claim": "safe",
+    "reason": "unsafeBitCast(_:to:) stops only where the two sizes differ. The stored parts of Extent take 4 + 2 + 1 + 1 bytes where an Int has 8, and 2 + 1 + 1 where it has 4, without padding. Every Extent is a valid Int.",
+    "writer": 10557
   },
   {
     "place": "Sources/Memory/Memory.Heap.swift _pointer call",
-    "digest": "b1ce590f5bdab072-7868a603f1a686ca",
+    "digest": "b1ce590f5bdab072-44448cbeb9fd9cd6",
     "claim": "safe",
     "reason": "_base is never null. Only the two initializers write it: init(adopting:) stores the address of a pointer or the address 1, and init(byteCount:alignment:) stores the address of the pointer its guard unwrapped.",
-    "writer": 9740
+    "writer": 10557
   },
   {
     "place": "Sources/Memory/Memory.Heap.swift bytes precondition",
-    "digest": "867ed1998d277932-64c990c520261e67",
+    "digest": "7f6aadea075ea6ce-b927e5d9f33dda08",
     "claim": "safe",
-    "reason": "_capacity fits in an Int, so its bit pattern is not negative. Only the two initializers write it: init(adopting:) stores the count of a buffer, which is an Int of 0 or more, and init(byteCount:alignment:) stores 0 or a count that allocate(bytes:alignment:) took, which refuses what Int(exactly:) refuses.",
-    "writer": 9740
+    "reason": "The count is not negative: Extent.init(clamping:) is the one writer of an Extent, and it stores an Int clamped from an unsigned count, which Extent.bytes gives back.",
+    "writer": 10557
   },
   {
     "place": "Sources/Memory/Swift.UnsafeMutableRawPointer.swift allocate unseen",
-    "digest": "aa4ac25fa5f2960e-6c8f21b547721182",
+    "digest": "aa4ac25fa5f2960e-ffb73c482f5441b7",
     "claim": "safe",
     "reason": "allocate(byteCount:alignment:) of the standard library takes every count of 0 or more and every alignment that is a power of two. The guard above it gives a count through Int(exactly:) of an unsigned number, and a boundary that is 1 shifted left and above 0.",
-    "writer": 9740
+    "writer": 10557
   },
   {
     "place": "Sources/Memory/Swift.UnsafeMutableRawPointer.swift init precondition",

@@ -39,6 +39,13 @@
         }
     }
 
+    extension `Memory.Aligned Tests`.Unit {
+        @Test
+        func `an optional aligned buffer takes no more room than the buffer`() {
+            #expect(MemoryLayout<Memory.Aligned?>.stride == MemoryLayout<Memory.Aligned>.stride)
+        }
+    }
+
     extension `Memory.Aligned Tests`.`Edge Case` {
         @Test
         func `a buffer of no bytes keeps its alignment and grows`() throws {

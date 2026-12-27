@@ -62,6 +62,33 @@ extension `Memory.Region Tests` {
         }
 
         @Test
+        func `an optional heap takes no more room than a heap`() {
+            #expect(MemoryLayout<Memory.Heap>.stride == 2 * MemoryLayout<UInt>.stride)
+            #expect(MemoryLayout<Memory.Heap?>.stride == MemoryLayout<Memory.Heap>.stride)
+        }
+
+        @Test
+        func `a heap in an optional keeps its capacity and leaves nil behind`() {
+            var slot: Memory.Heap? = Memory.Heap(byteCount: 37, alignment: .byte)
+            let capacity = slot.take()?.capacity
+            #expect(capacity == 37)
+            let isEmpty = slot == nil
+            #expect(isEmpty)
+        }
+
+        @Test(arguments: [0, 1, 0xFF, 0x100, 0xFFFF, 0x1_0000, Int.max / 3, Int.max - 1, Int.max])
+        func `a heap keeps every capacity an Int holds`(_ count: Int) {
+            let base = UnsafeMutableRawPointer.allocate(byteCount: 1, alignment: 1)
+            defer { unsafe base.deallocate() }
+            let expected = Memory.Address.Count(UInt(bitPattern: count))
+            let heap = unsafe Memory.Heap(adopting: UnsafeMutableRawBufferPointer(start: base, count: count))
+            #expect(heap.capacity == expected)
+            let region = unsafe heap.take()
+            #expect(unsafe region.base == base)
+            #expect(unsafe region.capacity == expected)
+        }
+
+        @Test
         func `adopting an empty buffer owns no memory`() {
             let heap = unsafe Memory.Heap(adopting: UnsafeMutableRawBufferPointer(start: nil, count: 0))
             #expect(heap.capacity == .zero)

@@ -14,7 +14,7 @@ extension Memory.Heap {
             preconditionFailure("Memory.Heap cannot allocate \(byteCount) bytes aligned to \(alignment)")
         }
         unsafe self._base = Memory.Address(raw)
-        self._capacity = byteCount
+        self._capacity = Extent(clamping: byteCount)
     }
 }
 
@@ -27,6 +27,6 @@ extension Memory.Heap: Memory.Region {
 
     @inlinable
     public var capacity: Memory.Address.Count {
-        _capacity
+        _capacity.count
     }
 }
