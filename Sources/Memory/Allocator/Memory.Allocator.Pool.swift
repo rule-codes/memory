@@ -134,14 +134,21 @@ extension Memory.Allocator.Pool where Resource: ~Copyable {
 extension Memory.Allocator.Pool where Resource: ~Copyable {
 
     @inlinable
+    mutating func _grow() throws(Error) {
+        do throws(Cardinal.Error) { _allocated = try _allocated.add.exact(.one) } catch {
+            throw .exhausted(capacity: _capacity)
+        }
+    }
+
+    @inlinable
     public mutating func allocate() throws(Error) -> Index<Slot> {
 
         if _freeHead != _sentinel {
+            try _grow()
             let slot = _freeHead
 
             _freeHead = unsafe _pointer(at: slot).load(as: Index<Slot>.self)
             _allocationBits[slot.retag(Bit.self)] = true
-            _allocated += .one
             return slot
         }
 
@@ -149,10 +156,10 @@ extension Memory.Allocator.Pool where Resource: ~Copyable {
             throw .exhausted(capacity: _capacity)
         }
 
+        try _grow()
         let slot = _nextUnused
         _nextUnused += .one
         _allocationBits[slot.retag(Bit.self)] = true
-        _allocated += .one
         return slot
     }
 
