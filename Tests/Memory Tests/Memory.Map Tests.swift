@@ -35,6 +35,22 @@
             #expect(bytes == [2, 3, 4, 5])
         }
 
+        @Test(arguments: [nil, Memory.Address(_unchecked: Ordinal(0))])
+        func `a mapping without memory shows no bytes`(base: Memory.Address?) {
+            let map = Memory.Map(
+                region: base.map { Memory.Map.Region(base: $0, length: 8) },
+                offset: 0,
+                length: 8,
+                access: .read,
+                sharing: .private,
+                safety: .unchecked,
+                lockToken: nil,
+                unmap: { _ in }
+            )
+            let isEmpty = map.span.isEmpty
+            #expect(isEmpty)
+        }
+
         @Test func `an access allows what it holds and nothing else`() {
             let (read, write): (Memory.Map.Access, Memory.Map.Access) = (.read, .write)
             #expect(read.allows.read && !read.allows.write)

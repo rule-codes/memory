@@ -25,7 +25,7 @@ extension `Memory.Pool Tests`.Test {
         var pool = try `Memory.Pool Tests`.Test.pool()
         let address = try pool.allocate(count: Memory.Address.Count(UInt(16)), alignment: .`8`)
         #expect(pool.allocated == .one)
-        unsafe #expect(Memory.Alignment.`8`.isAligned(UnsafeMutableRawPointer(address)))
+        #expect(Memory.Alignment.`8`.isAligned(address.bitPattern))
     }
 
     @Test func `a request of exactly the slot size is served`() throws {
@@ -38,7 +38,7 @@ extension `Memory.Pool Tests`.Test {
         var pool = try `Memory.Pool Tests`.Test.pool()
         let address = try pool.allocate(count: Memory.Address.Count(UInt(8)), alignment: .`4`)
         #expect(pool.allocated == .one)
-        unsafe #expect(Memory.Alignment.`4`.isAligned(UnsafeMutableRawPointer(address)))
+        #expect(Memory.Alignment.`4`.isAligned(address.bitPattern))
     }
 
     @Test func `served requests stay distinct and return to the pool`() throws {
@@ -145,5 +145,132 @@ extension `Memory.Pool Tests`.Test {
         var second: [UInt] = []
         while !pool.isExhausted { second.append(Int(bitPattern: try pool.allocate()).magnitude) }
         #expect(second == first)
+    }
+}
+
+extension `Memory.Pool Tests`.Test {
+    struct Fixed: Memory.Region {
+        var base: Memory.Address
+        var capacity: Memory.Address.Count
+    }
+
+    static func refusal(base: UInt = 4096, capacity: UInt, slot: UInt, alignment: Memory.Alignment = .`8`) -> Memory.Pool.Error? {
+        do throws(Memory.Pool.Error) {
+            _ = try Memory.Allocator<Fixed>.Pool(
+                carving: Fixed(base: Memory.Address(_unchecked: Ordinal(base)), capacity: Memory.Address.Count(capacity)),
+                slotSize: Memory.Address.Count(slot),
+                slotAlignment: alignment
+            )
+            return nil
+        } catch {
+            return error
+        }
+    }
+
+    @Test func `a slot holds at least the index of the next free slot`() {
+        let size = UInt(MemoryLayout<Index<Memory.Pool.Slot>>.size)
+        #expect(Self.refusal(capacity: 64, slot: size) == nil)
+        #expect(
+            Self.refusal(capacity: 64, slot: size - 1)
+                == .slotSizeTooSmall(requested: Memory.Address.Count(size - 1), minimum: Memory.Address.Count(size))
+        )
+    }
+
+    @Test func `a backing without room for one slot carves no pool`() {
+        #expect(Self.refusal(capacity: 24, slot: 24) == nil)
+        #expect(Self.refusal(capacity: 23, slot: 24) == .invalidCapacity)
+        #expect(Self.refusal(capacity: 64, slot: UInt.max) == .invalidCapacity)
+        #expect(Self.refusal(capacity: 64, slot: UInt(Int.max) + 1) == .invalidCapacity)
+        #expect(Self.refusal(base: 0, capacity: 64, slot: 8) == .invalidCapacity)
+        #expect(Self.refusal(base: UInt.max - 7, capacity: 16, slot: 8) == .invalidCapacity)
+    }
+
+    @Test func `the last slot of the largest backing has its address inside that backing`() throws {
+        let pool = try Memory.Allocator<Fixed>.Pool(
+            carving: Fixed(base: Memory.Address(_unchecked: Ordinal(4096)), capacity: Memory.Address.Count(UInt(Int.max))),
+            slotSize: Memory.Address.Count(UInt(1) << 60),
+            slotAlignment: .`8`
+        )
+        #expect(pool.capacity == 7)
+        let last = unsafe pool.pointer(at: Index<Memory.Pool.Slot>(_unchecked: Ordinal(6)))
+        #expect(UInt(bitPattern: last) == 4096 + 6 << 60)
+    }
+
+    @Test(.timeLimit(.minutes(1))) func `the slot past the last one has no pointer`() async throws {
+        await #expect(processExitsWith: .failure) {
+            let pool = try `Memory.Pool Tests`.Test.pool()
+            _ = unsafe pool.pointer(at: pool.capacity.map(Ordinal.init))
+        }
+    }
+}
+
+extension `Memory.Pool Tests`.Test {
+    @Test func `the pool finds the slot of its own pointers and of no other`() throws {
+        var pool = try `Memory.Pool Tests`.Test.pool()
+        let first = try pool.allocate()
+        let start = unsafe pool.pointer(at: first)
+        #expect(unsafe pool.index(for: start) == first)
+        #expect(unsafe pool.index(for: start - 1) == nil)
+        #expect(unsafe pool.index(for: start + 1) == nil)
+        let last = Index<Memory.Pool.Slot>(_unchecked: Ordinal(pool.capacity.underlying.rawValue - 1))
+        #expect(unsafe pool.index(for: pool.pointer(at: last)) == last)
+        #expect(unsafe pool.index(for: pool.pointer(at: last) + 24) == nil)
+        do throws(Memory.Pool.Error) {
+            unsafe try pool.deallocate(start + 1)
+            Issue.record("a pointer inside a slot was taken back")
+        } catch {
+            #expect(error == .foreignPointer)
+        }
+    }
+
+    @Test func `freed slots are served again, the last one first`() throws {
+        var pool = try `Memory.Pool Tests`.Test.pool()
+        let (first, second) = (try pool.allocate(), try pool.allocate())
+        try pool.deallocate(at: first)
+        try pool.deallocate(at: second)
+        #expect(pool.allocated == .zero)
+        #expect(try pool.allocate() == second)
+        #expect(try pool.allocate() == first)
+        #expect(pool.allocated == 2)
+        try pool.deallocate(at: first)
+        #expect(pool.allocated == .one)
+    }
+
+    @Test func `slots aligned to less than an index are freed and served again`() throws {
+        var pool = try Memory.Allocator<Offset>.Pool(carving: Offset(), slotSize: 12, slotAlignment: .`4`)
+        let (first, second) = (try pool.allocate(), try pool.allocate())
+        try pool.deallocate(at: second)
+        try pool.deallocate(at: first)
+        #expect(try pool.allocate() == first)
+        #expect(try pool.allocate() == second)
+    }
+
+    @Test func `a slot that is not out is not taken back`() throws {
+        var pool = try `Memory.Pool Tests`.Test.pool()
+        let slot = try pool.allocate()
+        pool.reset()
+        let beyond = [64, 128, UInt.max].map { Index<Memory.Pool.Slot>(_unchecked: Ordinal($0)) }
+        for index in [slot, pool.capacity.map(Ordinal.init)] + beyond {
+            #expect(throws: Memory.Pool.Error.doubleFree) { try pool.deallocate(at: index) }
+        }
+        #expect(pool.allocated == .zero)
+    }
+
+    @Test func `an address outside the pool changes nothing when it is given back`() throws {
+        var pool = try `Memory.Pool Tests`.Test.pool()
+        let address = try pool.allocate(count: 24, alignment: .`8`)
+        pool.deallocate(Memory.Address(_unchecked: Ordinal(0)), count: 24, alignment: .`8`)
+        pool.deallocate(Memory.Address(_unchecked: Ordinal(address.bitPattern + 1)), count: 24, alignment: .`8`)
+        #expect(pool.allocated == .one)
+    }
+
+    @Test func `a freed slot that was written over is not followed out of the pool`() throws {
+        var pool = try `Memory.Pool Tests`.Test.pool()
+        let slot = try pool.allocate()
+        try pool.deallocate(at: slot)
+        unsafe pool.pointer(at: slot).storeBytes(of: UInt.max, as: UInt.self)
+        #expect(try pool.allocate() == slot)
+        #expect(throws: Memory.Pool.Error.foreignPointer) { _ = try pool.allocate() }
+        #expect(pool.allocated == .one)
     }
 }

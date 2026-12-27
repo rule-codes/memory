@@ -9,24 +9,23 @@
     import Testing
 
     extension Allocations {
-        // SAFETY: allocated once and never freed; the serialized counted calls are its only users.
-        nonisolated(unsafe) static let buffer = UnsafeMutableRawBufferPointer.allocate(
-            byteCount: 256,
-            alignment: 16
-        )
+        static let address = unsafe Memory.Address(UnsafeMutableRawPointer.allocate(byteCount: 256, alignment: 16))
 
-        // SAFETY: allocated once and never freed; the serialized counted calls are its only users.
-
-        // SAFETY: allocated once and never freed; the serialized counted calls are its only users.
-        nonisolated(unsafe) static let integers: UnsafeMutablePointer<Int> = {
+        static let words: Memory.Address = {
             let pointer = UnsafeMutablePointer<Int>.allocate(capacity: 8)
             unsafe pointer.initialize(repeating: 0, count: 8)
-            return unsafe pointer
+            return unsafe Memory.Address(pointer)
         }()
 
-        static var start: UnsafeMutableRawPointer { unsafe Self.buffer.baseAddress! }
+        static var start: UnsafeMutableRawPointer { unsafe UnsafeMutableRawPointer(unchecked: Self.address) }
 
-        static let address = unsafe Memory.Address(Self.start)
+        static var buffer: UnsafeMutableRawBufferPointer {
+            unsafe UnsafeMutableRawBufferPointer(start: Self.start, count: 256)
+        }
+
+        static var integers: UnsafeMutablePointer<Int> {
+            unsafe UnsafeMutableRawPointer(unchecked: Self.words).assumingMemoryBound(to: Int.self)
+        }
 
         static let count = Memory.Address.Count(UInt(256))
 

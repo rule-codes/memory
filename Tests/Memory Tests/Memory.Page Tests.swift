@@ -5,11 +5,18 @@ enum `Memory.Page Tests` {}
 
 extension `Memory.Page Tests` {
     @Suite struct `Memory page sizes expose alignment and capacities retain the unsigned range` {
-        @Test func `page Size Produces Its Alignment`() {
+        @Test func `page Size Produces Its Alignment`() throws {
             let size = Memory.Page.Size(_unchecked: Cardinal(4096 as UInt))
-            #expect(size.alignment == .`4096`)
-            #expect(size.alignment.isAligned(8192))
-            #expect(!size.alignment.isAligned(4097))
+            let alignment = try size.alignment
+            #expect(alignment == .`4096`)
+            #expect(alignment.isAligned(8192))
+            #expect(!alignment.isAligned(4097))
+        }
+
+        @Test func `a page size that is no power of two has no alignment`() {
+            #expect(throws: Memory.Alignment.Error.notPowerOfTwo(3)) {
+                _ = try Memory.Page.Size(_unchecked: Cardinal(3)).alignment
+            }
         }
 
         @Test func `capacity Retains Unsigned Range`() {

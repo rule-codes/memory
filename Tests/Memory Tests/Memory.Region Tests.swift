@@ -28,7 +28,7 @@ extension `Memory.Region Tests` {
         func `taking an allocation transfers its bytes and capacity without freeing them`() {
             let heap = Memory.Heap(byteCount: 4, alignment: .byte)
             let address = heap.base
-            unsafe UnsafeMutableRawPointer(address).storeBytes(of: UInt32(0x1234_5678), as: UInt32.self)
+            unsafe UnsafeMutableRawPointer(unchecked: address).storeBytes(of: UInt32(0x1234_5678), as: UInt32.self)
             let region = unsafe heap.take()
             defer { unsafe region.base.deallocate() }
             #expect(unsafe Memory.Address(region.base) == address)
@@ -40,7 +40,7 @@ extension `Memory.Region Tests` {
         func `adoption retains the original allocation and capacity`() {
             let pointer = UnsafeMutableRawPointer.allocate(byteCount: 8, alignment: 8)
             unsafe pointer.storeBytes(of: UInt64(42), as: UInt64.self)
-            let heap = unsafe Memory.Heap(adopting: pointer, capacity: 8)
+            let heap = unsafe Memory.Heap(adopting: UnsafeMutableRawBufferPointer(start: pointer, count: 8))
             #expect(unsafe heap.base == Memory.Address(pointer))
             let value = unsafe heap.bytes.unsafeLoad(as: UInt64.self)
             #expect(value == 42)
@@ -55,12 +55,19 @@ extension `Memory.Region Tests` {
         }
 
         @Test(.timeLimit(.minutes(1)))
-        func `adoption rejects capacities beyond the signed pointer extent`() async {
+        func `allocation rejects an alignment that no pointer distance reaches`() async {
             await #expect(processExitsWith: .failure) {
-                let pointer = UnsafeMutableRawPointer.allocate(byteCount: 1, alignment: 1)
-                let capacity = Memory.Address.Count(_unchecked: Cardinal(UInt.max))
-                _ = unsafe Memory.Heap(adopting: pointer, capacity: capacity)
+                _ = Memory.Heap(byteCount: 1, alignment: try Memory.Alignment(Cardinal(UInt(1) << (UInt.bitWidth - 1))))
             }
+        }
+
+        @Test
+        func `adopting an empty buffer owns no memory`() {
+            let heap = unsafe Memory.Heap(adopting: UnsafeMutableRawBufferPointer(start: nil, count: 0))
+            #expect(heap.capacity == .zero)
+            #expect(heap.base.bitPattern != 0)
+            let count = heap.bytes.byteCount
+            #expect(count == 0)
         }
     }
 }
@@ -92,6 +99,16 @@ extension `Memory.Region Tests` {
             #expect(throws: Memory.Alignment.Error.notPowerOfTwo(Int(clamping: magnitude))) {
                 _ = try Memory.Alignment(Cardinal(magnitude))
             }
+        }
+
+        @Test
+        func `a pointer is aligned to what divides its address`() {
+            let pointer = UnsafeMutableRawPointer.allocate(byteCount: 32, alignment: 16)
+            defer { unsafe pointer.deallocate() }
+            #expect(unsafe Memory.Alignment.`16`.isAligned(pointer))
+            #expect(unsafe !Memory.Alignment.`16`.isAligned(pointer + 8))
+            #expect(unsafe Memory.Alignment.`8`.isAligned(UnsafeRawPointer(pointer + 8)))
+            #expect(unsafe !Memory.Alignment.`8`.isAligned(UnsafeRawPointer(pointer + 4)))
         }
 
         @Test

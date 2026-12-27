@@ -129,6 +129,22 @@
         }
 
         @Test
+        func `UnsafeMutableRawPointer.init from an address known not to be null makes no allocation`() {
+            let address = Self.address
+            Self.record("Swift::UnsafeMutableRawPointer.init(unchecked:)", expected: 0) {
+                Benchmark.consume(unsafe UnsafeMutableRawPointer(unchecked: address))
+            }
+        }
+
+        @Test
+        func `UnsafeRawPointer.init from an address known not to be null makes no allocation`() {
+            let address = Self.address
+            Self.record("Swift::UnsafeRawPointer.init(unchecked:)", expected: 0) {
+                Benchmark.consume(unsafe UnsafeRawPointer(unchecked: address))
+            }
+        }
+
+        @Test
         func `Memory.Alignment.isAligned of a raw pointer makes no allocation`() {
             let pointer = unsafe UnsafeRawPointer(Self.start)
             Self.record("Memory.Alignment.isAligned(_: UnsafeRawPointer)", expected: 0) {
@@ -172,7 +188,11 @@
         func `Memory.Page.Size.alignment makes no allocation`() {
             let size = Memory.Page.Size(_unchecked: Cardinal(UInt(4096)))
             Self.record("Memory.Page.Size.alignment", expected: 0) {
-                Benchmark.consume(size.alignment)
+                do throws(Memory.Alignment.Error) {
+                    Benchmark.consume(try size.alignment)
+                } catch {
+                    preconditionFailure("4096 is a power of two: \(error)")
+                }
             }
         }
 

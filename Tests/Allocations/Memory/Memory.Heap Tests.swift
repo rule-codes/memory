@@ -15,19 +15,19 @@
         }
 
         @Test
-        func `Memory.Heap.init(adopting:capacity:) makes no allocation`() {
-            let start = unsafe Self.start
-            Self.record("Memory.Heap.init(adopting:capacity:)", expected: 0) {
-                let heap = unsafe Memory.Heap(adopting: start, capacity: Self.count)
+        func `Memory.Heap.init(adopting:) makes no allocation`() {
+            let buffer = unsafe Self.buffer
+            Self.record("Memory.Heap.init(adopting:)", expected: 0) {
+                let heap = unsafe Memory.Heap(adopting: buffer)
                 Benchmark.consume(unsafe heap.take())
             }
         }
 
         @Test
         func `Memory.Heap.take() makes no allocation`() {
-            let start = unsafe Self.start
+            let buffer = unsafe Self.buffer
             Self.record("Memory.Heap.take()", expected: 0) {
-                let heap = unsafe Memory.Heap(adopting: start, capacity: Self.count)
+                let heap = unsafe Memory.Heap(adopting: buffer)
                 Benchmark.consume(unsafe heap.take())
             }
         }

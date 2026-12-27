@@ -54,7 +54,7 @@
             )
 
             if preserving {
-                let bytesToCopy = Int(bitPattern: Index<Byte>.Count.min(count, newCapacity))
+                let bytesToCopy = Int(clamping: Index<Byte>.Count.min(count, newCapacity).underlying)
                 unsafe newRegion.bytePointer.initialize(from: bytePointer, count: bytesToCopy)
             }
 

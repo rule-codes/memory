@@ -18,7 +18,7 @@ extension Memory.Allocator where Resource: ~Copyable {
 
         @usableFromInline internal let _capacity: Memory.Pool.Count
 
-        @usableFromInline internal var _allocated: Memory.Pool.Count
+        @usableFromInline internal var _allocated: UInt
 
         @usableFromInline internal var _freeHead: Index<Slot>
 
@@ -32,7 +32,6 @@ extension Memory.Allocator where Resource: ~Copyable {
             slotStride: Int,
             slotAlignment: Memory.Alignment,
             capacity: Memory.Pool.Count,
-            allocated: Memory.Pool.Count,
             freeHead: Index<Slot>,
             nextUnused: Index<Slot>,
             allocationBits: consuming _PoolBitmap
@@ -41,7 +40,7 @@ extension Memory.Allocator where Resource: ~Copyable {
             self._slotStride = slotStride
             self._slotAlignment = slotAlignment
             self._capacity = capacity
-            self._allocated = allocated
+            self._allocated = 0
             self._freeHead = freeHead
             self._nextUnused = nextUnused
             self._allocationBits = allocationBits
@@ -74,19 +73,22 @@ extension Memory.Allocator.Pool where Resource: ~Copyable {
             throw .backingMisaligned(required: slotAlignment)
         }
 
-        let slotStride = Int(bitPattern: slotAlignment.align(up: UInt(bitPattern: Int(bitPattern: slotSize))))
-        let backingBytes = Int(bitPattern: backing.capacity)
-        let capacity = Memory.Pool.Count(UInt(bitPattern: backingBytes / slotStride))
-        guard capacity > .zero else {
+        let rounded = slotAlignment.align(upReportingOverflow: slotSize.underlying.rawValue)
+        let backingBytes = Int(clamping: backing.capacity.underlying.rawValue)
+        let end = backing.base.bitPattern.addingReportingOverflow(UInt(bitPattern: backingBytes))
+        guard backing.base.bitPattern != 0, !end.overflow, !rounded.overflow,
+            let slotStride = Int(exactly: rounded.partialValue), slotStride > 0,
+            backingBytes >= slotStride
+        else {
             throw .invalidCapacity
         }
+        let capacity = Memory.Pool.Count(UInt(bitPattern: backingBytes / slotStride))
 
         self.init(
             adopting: backing,
             slotStride: slotStride,
             slotAlignment: slotAlignment,
             capacity: capacity,
-            allocated: .zero,
             freeHead: capacity.map(Ordinal.init),
             nextUnused: .zero,
             allocationBits: _PoolBitmap(capacity: capacity.retag(Bit.self))
@@ -100,12 +102,14 @@ extension Memory.Allocator.Pool where Resource: ~Copyable {
     package var _base: Memory.Address { backing.base }
 
     @inlinable
-    package func _pointer(at index: Index<Slot>) -> UnsafeMutableRawPointer {
+    package func _address(at index: Index<Slot>) -> Memory.Address {
+        let offset = Int(bitPattern: index) &* _slotStride
+        return Memory.Address(_unchecked: Ordinal(_base.bitPattern &+ UInt(bitPattern: offset)))
+    }
 
-        let slot = Int(bitPattern: index)
-        let byteOffset = slot * _slotStride
-        let address = Memory.Address(_unchecked: Ordinal(_base.bitPattern &+ UInt(bitPattern: byteOffset)))
-        return unsafe UnsafeMutableRawPointer(address)
+    @inlinable
+    package func _pointer(at index: Index<Slot>) -> UnsafeMutableRawPointer {
+        unsafe UnsafeMutableRawPointer(unchecked: _address(at: index))
     }
 
     @inlinable
@@ -118,11 +122,11 @@ extension Memory.Allocator.Pool where Resource: ~Copyable {
     public var capacity: Memory.Pool.Count { _capacity }
 
     @inlinable
-    public var allocated: Memory.Pool.Count { _allocated }
+    public var allocated: Memory.Pool.Count { Memory.Pool.Count(_allocated) }
 
     @inlinable
     public var available: Memory.Pool.Count {
-        _capacity.subtract.saturating(_allocated)
+        _capacity.subtract.saturating(allocated)
     }
 
     @inlinable
@@ -134,47 +138,35 @@ extension Memory.Allocator.Pool where Resource: ~Copyable {
 extension Memory.Allocator.Pool where Resource: ~Copyable {
 
     @inlinable
-    mutating func _grow() throws(Error) {
-        do throws(Cardinal.Error) { _allocated = try _allocated.add.exact(.one) } catch {
-            throw .exhausted(capacity: _capacity)
-        }
-    }
-
-    @inlinable
+    @inline(__always)
     public mutating func allocate() throws(Error) -> Index<Slot> {
 
-        if _freeHead != _sentinel {
-            try _grow()
-            let slot = _freeHead
-
-            _freeHead = unsafe _pointer(at: slot).load(as: Index<Slot>.self)
-            _allocationBits[slot.retag(Bit.self)] = true
-            return slot
+        let end = _sentinel
+        let isReused = _freeHead != end
+        let slot = isReused ? _freeHead : _nextUnused
+        guard slot < end else {
+            throw isReused ? .foreignPointer : .exhausted(capacity: _capacity)
         }
 
-        guard _nextUnused < _sentinel else {
-            throw .exhausted(capacity: _capacity)
+        if isReused {
+            _freeHead = unsafe _pointer(at: slot).loadUnaligned(as: Index<Slot>.self)
+        } else {
+            _nextUnused = slot.successor.saturating()
         }
-
-        try _grow()
-        let slot = _nextUnused
-        _nextUnused = _nextUnused.successor.saturating()
-        _allocationBits[slot.retag(Bit.self)] = true
+        _allocated &+= 1
+        _allocationBits.insert(slot.retag(Bit.self))
         return slot
     }
 
     @inlinable
     public mutating func deallocate(at slot: Index<Slot>) throws(Error) {
-        let bitIndex = slot.retag(Bit.self)
-        guard _allocationBits[bitIndex] else {
+        guard _allocationBits.remove(slot.retag(Bit.self)) else {
             throw .doubleFree
         }
 
-        _allocationBits[bitIndex] = false
-
         unsafe _pointer(at: slot).storeBytes(of: _freeHead, as: Index<Slot>.self)
         _freeHead = slot
-        _allocated = _allocated.subtract.saturating(.one)
+        _allocated &-= 1
     }
 }
 
@@ -193,7 +185,7 @@ extension Memory.Allocator.Pool where Resource: ~Copyable {
     public mutating func reset() {
         _freeHead = _sentinel
         _nextUnused = .zero
-        _allocated = .zero
+        _allocated = 0
         _allocationBits.clearAll()
     }
 }
@@ -210,16 +202,12 @@ extension Memory.Allocator.Pool where Resource: ~Copyable {
     @unsafe
     @inlinable
     public func index(for pointer: UnsafeMutableRawPointer) -> Index<Slot>? {
+        let (offset, isBelow) = UInt(bitPattern: pointer).subtractingReportingOverflow(_base.bitPattern)
+        guard !isBelow else { return nil }
 
-        let rawOffset = unsafe pointer - UnsafeMutableRawPointer(_base)
-        guard rawOffset >= 0 else { return nil }
-
-        let slots = Int(bitPattern: _capacity)
-        guard rawOffset < slots * _slotStride else { return nil }
-
-        let (slotCount, remainder) = rawOffset.quotientAndRemainder(dividingBy: _slotStride)
-        guard remainder == 0 else { return nil }
-
-        return Index<Slot>(_unchecked: Ordinal(UInt(bitPattern: slotCount)))
+        let (quotient, remainder) = offset.quotientAndRemainder(dividingBy: UInt(bitPattern: _slotStride))
+        let slot = Index<Slot>(_unchecked: Ordinal(quotient))
+        guard remainder == 0, slot < _capacity else { return nil }
+        return slot
     }
 }

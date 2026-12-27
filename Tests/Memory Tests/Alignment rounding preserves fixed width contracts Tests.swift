@@ -38,7 +38,7 @@ extension `Alignment rounding preserves fixed width contracts Tests` {
         func `signed sign bit alignments retain their magnitude and mask semantics`() throws {
             let alignment = try Memory.Alignment(128)
             _ = try alignment.validated(for: Int8.self)
-            #expect(alignment.magnitude(as: Int8.self) == Int8.min)
+            #expect(try alignment.magnitude(as: Int8.self) == Int8.min)
             #expect(alignment.mask(as: Int8.self) == Int8.max)
 
             let negative = alignment.align(upReportingOverflow: Int8(-1))
@@ -50,36 +50,22 @@ extension `Alignment rounding preserves fixed width contracts Tests` {
             #expect(alignment.align(up: Int8(1)) == Int8.min)
         }
 
-        @Test(arguments: [8, 16, 32], [false, true])
-        func `over width alignments reject both rounding operations`(width: Int, reporting: Bool) async throws {
-            for signed in [false, true] {
-                let result = try await #require(
-                    processExitsWith: .failure,
-                    observing: [\.standardErrorContent]
-                ) { [width = width as Int, reporting = reporting as Bool, signed = signed as Bool] in
-                    let alignment = try Memory.Alignment(Cardinal(UInt(clamping: 1 << width)))
-                    switch width {
-                    case 8:
-                        if signed { round(Int8.zero, alignment: alignment, reporting: reporting) } else { round(UInt8.zero, alignment: alignment, reporting: reporting) }
-
-                    case 16:
-                        if signed { round(Int16.zero, alignment: alignment, reporting: reporting) } else { round(UInt16.zero, alignment: alignment, reporting: reporting) }
-
-                    case 32:
-                        if signed { round(Int32.zero, alignment: alignment, reporting: reporting) } else { round(UInt32.zero, alignment: alignment, reporting: reporting) }
-
-                    default: preconditionFailure("Unexpected carrier width")
-                    }
-                }
-                #if DEBUG
-                    let diagnostic = String(decoding: result.standardErrorContent, as: UTF8.self)
-                    #expect(diagnostic.contains("Memory.Shift \(width) exceeds \(width)-bit carrier width"), "\(diagnostic)")
-                #else
-                    _ = result
-                #endif
-            }
+        @Test(arguments: [8, 16, 32, 62])
+        func `an alignment wider than the type rounds every value but zero out of its range`(exponent: Int) throws {
+            let alignment = try Memory.Alignment(Cardinal(UInt(1) << exponent))
+            for value in Int8.min...Int8.max { verifyBeyondWidth(value, alignment: alignment) }
+            for value in UInt8.min...UInt8.max { verifyBeyondWidth(value, alignment: alignment) }
         }
     }
+}
+
+private func verifyBeyondWidth<Value: FixedWidthInteger>(_ value: Value, alignment: Memory.Alignment) {
+    let result = alignment.align(upReportingOverflow: value)
+    #expect(result.partialValue == 0)
+    #expect(result.overflow == (value > 0))
+    #expect(alignment.align(up: value) == 0)
+    #expect(alignment.align(down: value) == 0)
+    #expect(alignment.isAligned(value) == (value == 0))
 }
 
 private func verify<Value: FixedWidthInteger>(
@@ -119,12 +105,4 @@ private func verifyBoundaries<Value: FixedWidthInteger>(
     for wide in candidates.sorted() where minimum <= wide && wide <= maximum {
         verify(Value(wide), alignment: alignment, magnitude: magnitude)
     }
-}
-
-private func round<Value: FixedWidthInteger>(
-    _ value: Value,
-    alignment: Memory.Alignment,
-    reporting: Bool
-) {
-    if reporting { _ = alignment.align(upReportingOverflow: value) } else { _ = alignment.align(up: value) }
 }

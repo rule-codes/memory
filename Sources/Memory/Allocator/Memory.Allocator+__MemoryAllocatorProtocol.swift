@@ -3,21 +3,17 @@ public import Tagged
 
 extension Memory.Allocator: __MemoryAllocatorProtocol where Resource: ~Copyable {
 
-    public typealias Error = Never
-
     @inlinable
     public mutating func allocate(
         count: Memory.Address.Count,
         alignment: Memory.Alignment
-    ) throws(Never) -> Memory.Address {
-        precondition(
-            count <= capacity,
-            "passthrough allocator: requested byte count exceeds the adopted region's capacity"
-        )
-        precondition(
-            alignment.isAligned(base.bitPattern),
-            "passthrough allocator: the adopted region's base does not satisfy the requested alignment"
-        )
+    ) throws(Self.Error) -> Memory.Address {
+        guard count <= capacity else {
+            throw .insufficientCapacity(requested: count, available: capacity)
+        }
+        guard alignment.isAligned(base.bitPattern) else {
+            throw .misaligned(required: alignment)
+        }
         return base
     }
 

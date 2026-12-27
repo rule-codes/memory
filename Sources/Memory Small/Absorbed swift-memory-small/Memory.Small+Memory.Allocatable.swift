@@ -8,7 +8,7 @@
 
         @inlinable
         public init(byteCount: Memory.Address.Count, alignment: Memory.Alignment) {
-            let inlineBudget = Memory.Address.Count(UInt(inlineCapacity))
+            let inlineBudget = Memory.Address.Count(UInt(clamping: inlineCapacity))
             let fitsInline = byteCount.underlying.rawValue <= inlineBudget.underlying.rawValue
             let alignedInline = alignment.shift <= Memory.Inline<inlineCapacity>._alignment.shift
             if fitsInline && alignedInline {

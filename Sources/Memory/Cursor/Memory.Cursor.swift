@@ -31,9 +31,8 @@
         @inlinable
         public mutating func next() -> Base.Element? {
             let span = base.span
-            guard let index = Int(exactly: position),
-                index < span.count
-            else { return nil }
+            let index = Int(bitPattern: position)
+            guard index >= 0, index < span.count else { return nil }
             defer {
                 position = position.successor.saturating()
             }

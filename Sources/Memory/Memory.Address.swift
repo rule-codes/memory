@@ -64,10 +64,7 @@ extension Memory.Address {
 
     @unsafe
     @inlinable
-    public var pointer: UnsafeRawPointer {
-        guard let pointer = unsafe UnsafeRawPointer(bitPattern: bitPattern) else {
-            preconditionFailure("the null address has no pointer representation")
-        }
-        return unsafe pointer
+    public var pointer: UnsafeRawPointer? {
+        unsafe UnsafeRawPointer(bitPattern: bitPattern)
     }
 }

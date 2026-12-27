@@ -9,11 +9,10 @@
     extension Memory {
 
         @safe
-        // SAFETY: an Aligned is ~Copyable and is the one owner of its allocation, so the pointer moves with it.
-        @frozen public struct Aligned: ~Copyable, @unchecked Sendable {
+        @frozen public struct Aligned: ~Copyable, Sendable {
 
             @usableFromInline
-            var bytePointer: UnsafeMutablePointer<Byte>
+            let _base: Memory.Address
 
             public internal(set) var count: Index<Byte>.Count
 
@@ -29,33 +28,22 @@
 
     extension Memory.Aligned {
 
+        @inlinable
+        var bytePointer: UnsafeMutablePointer<Byte> {
+            unsafe UnsafeMutableRawPointer(unchecked: _base).assumingMemoryBound(to: Byte.self)
+        }
+    }
+
+    extension Memory.Aligned {
+
         public init(
             byteCount: Index<Byte>.Count,
             alignment: Memory.Alignment,
             growth: Growth.Policy<Byte> = .doubling
         ) throws(Self.Error) {
-            let alignmentMagnitude: Int = alignment.magnitude()
-
-            if byteCount == .zero {
-                let raw = UnsafeMutableRawPointer.allocate(
-                    byteCount: 1,
-                    alignment: alignmentMagnitude
-                )
-                unsafe self.bytePointer = raw.bindMemory(to: Byte.self, capacity: 1)
-                self.count = .zero
-                self.alignment = alignment
-                self.growth = growth
-                return
-            }
-
-            let size = Int(bitPattern: byteCount)
-
-            let raw = UnsafeMutableRawPointer.allocate(
-                byteCount: size,
-                alignment: alignmentMagnitude
-            )
-            unsafe self.bytePointer = raw.bindMemory(to: Byte.self, capacity: size)
-
+            guard let raw = unsafe UnsafeMutableRawPointer.allocate(bytes: .max(byteCount.retag(Memory.self), .one), alignment: alignment)
+            else { throw .allocationFailed }
+            self._base = unsafe Memory.Address(raw)
             self.count = byteCount
             self.alignment = alignment
             self.growth = growth
@@ -71,7 +59,7 @@
                 alignment: alignment,
                 growth: growth
             )
-            unsafe buffer.bytePointer.initialize(repeating: Byte(bitPattern: 0), count: Int(bitPattern: byteCount))
+            unsafe buffer.bytePointer.initialize(repeating: Byte(bitPattern: 0), count: Int(clamping: byteCount.underlying))
             return buffer
         }
     }
@@ -90,7 +78,8 @@
         public var bytes: Swift.Span<Byte> {
             @_lifetime(borrow self)
             borrowing get {
-                unsafe Swift.Span(_unsafeStart: bytePointer, count: Int(bitPattern: count))
+                let span = unsafe Swift.Span(_unsafeStart: bytePointer, count: Int(bitPattern: count))
+                return unsafe _overrideLifetime(span, borrowing: self)
             }
         }
 
@@ -117,7 +106,8 @@
         public var mutableSpan: Span<Byte>.Mutable {
             @_lifetime(&self)
             mutating get {
-                unsafe Span<Byte>.Mutable(_unsafeStart: bytePointer, count: Int(bitPattern: count))
+                let span = unsafe Span<Byte>.Mutable(_unsafeStart: bytePointer, count: Int(bitPattern: count))
+                return unsafe _overrideLifetime(span, mutating: &self)
             }
         }
     }

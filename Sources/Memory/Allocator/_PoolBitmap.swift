@@ -13,8 +13,7 @@ internal struct _PoolBitmap {
 
     @inlinable
     internal init(capacity: Tagged<Bit, Cardinal>) {
-        let bits = Int(bitPattern: capacity)
-        let count = (bits + UInt.bitWidth - 1) / UInt.bitWidth
+        let count = Int(clamping: capacity.underlying.rawValue / UInt(UInt.bitWidth)) &+ 1
         self.words = [UInt](repeating: 0, count: count)
     }
 }
@@ -22,19 +21,23 @@ internal struct _PoolBitmap {
 extension _PoolBitmap {
 
     @inlinable
-    internal subscript(_ index: Index<Bit>) -> Bool {
-        get {
-            let i = Int(bitPattern: index)
-            return words[i / UInt.bitWidth] & (1 << (i % UInt.bitWidth)) != 0
-        }
-        set {
-            let i = Int(bitPattern: index)
-            if newValue {
-                words[i / UInt.bitWidth] |= (1 << (i % UInt.bitWidth))
-            } else {
-                words[i / UInt.bitWidth] &= ~(1 << (i % UInt.bitWidth))
-            }
-        }
+    internal mutating func insert(_ index: Index<Bit>) {
+        let (word, mask) = Self.position(of: index)
+        words[word] |= mask
+    }
+
+    @inlinable
+    internal mutating func remove(_ index: Index<Bit>) -> Bool {
+        let (word, mask) = Self.position(of: index)
+        guard word < words.count, words[word] & mask != 0 else { return false }
+        words[word] &= ~mask
+        return true
+    }
+
+    @inlinable
+    internal static func position(of index: Index<Bit>) -> (word: Int, mask: UInt) {
+        let bit = UInt(bitPattern: Int(bitPattern: index))
+        return (Int(bitPattern: bit / UInt(UInt.bitWidth)), 1 &<< bit)
     }
 
     @inlinable

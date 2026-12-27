@@ -55,9 +55,9 @@
                 #expect(result.bitPattern % UInt(alignmentMagnitude) == 0)
                 #expect(arena.allocated.underlying.rawValue == padding + 3)
                 #expect(arena.remaining.underlying.rawValue == 64 - padding - 3)
-                unsafe UnsafeMutableRawPointer(result).initializeMemory(as: UInt8.self, repeating: 0xA5, count: 3)
-                #expect(unsafe result.pointer.load(as: UInt8.self) == 0xA5)
-                #expect(unsafe result.pointer.load(fromByteOffset: 2, as: UInt8.self) == 0xA5)
+                unsafe UnsafeMutableRawPointer(unchecked: result).initializeMemory(as: UInt8.self, repeating: 0xA5, count: 3)
+                #expect(unsafe UnsafeRawPointer(unchecked: result).load(as: UInt8.self) == 0xA5)
+                #expect(unsafe UnsafeRawPointer(unchecked: result).load(fromByteOffset: 2, as: UInt8.self) == 0xA5)
             }
 
             @Test
@@ -81,7 +81,7 @@
                 let start = region.base.bitPattern
                 var arena = Memory.Allocator<OwnedSlice>.Arena(region)
                 let first = try arena.allocate(count: 3, alignment: .byte)
-                unsafe UnsafeMutableRawPointer(first).storeBytes(of: UInt8(73), as: UInt8.self)
+                unsafe UnsafeMutableRawPointer(unchecked: first).storeBytes(of: UInt8(73), as: UInt8.self)
 
                 #expect(
                     throws: Memory.Allocator<OwnedSlice>.Arena.Error.insufficientCapacity(
@@ -92,7 +92,7 @@
                     try arena.allocate(count: 14, alignment: .`8`)
                 }
                 #expect(arena.allocated == 3)
-                #expect(unsafe first.pointer.load(as: UInt8.self) == 73)
+                #expect(unsafe UnsafeRawPointer(unchecked: first).load(as: UInt8.self) == 73)
 
                 let next = try arena.allocate(count: 2, alignment: .`2`)
                 #expect(next.bitPattern == start + 3)
@@ -123,6 +123,17 @@
                     try arena.allocate(count: request, alignment: .byte)
                 }
                 #expect(arena.allocated == .zero)
+            }
+
+            @Test
+            func `a request that no count holds after the bytes in use is refused`() throws {
+                var arena = Memory.Allocator<OwnedSlice>.Arena(try OwnedSlice(offset: 0, length: 32))
+                _ = try arena.allocate(count: 1, alignment: .byte)
+                let request = Memory.Address.Count(_unchecked: Cardinal(UInt.max))
+                #expect(throws: Memory.Allocator<OwnedSlice>.Arena.Error.insufficientCapacity(requested: request, available: 0)) {
+                    try arena.allocate(count: request, alignment: .byte)
+                }
+                #expect(arena.allocated == 1)
             }
 
             @Test

@@ -10,20 +10,23 @@
             internal let _region: UnsafeMutableRawBufferPointer
 
             @usableFromInline
-            internal var _finalizer: ((UnsafeMutableRawBufferPointer) -> Void)?
+            internal let _finalizer: (UnsafeMutableRawBufferPointer) -> Void
+
+            @usableFromInline
+            internal var _owns: Bool
 
             @unsafe @inlinable
             public init(
                 adopting region: UnsafeMutableRawBufferPointer,
                 finalizer: @escaping (UnsafeMutableRawBufferPointer) -> Void
             ) {
-                unsafe precondition(region.baseAddress != nil && !region.isEmpty, "Memory.Foreign cannot adopt an empty region")
                 unsafe self._region = region
                 unsafe self._finalizer = finalizer
+                self._owns = true
             }
 
             deinit {
-                if let finalizer = unsafe _finalizer { unsafe finalizer(_region) }
+                if _owns { unsafe _finalizer(_region) }
             }
         }
     }
@@ -36,12 +39,8 @@
             region: UnsafeMutableRawBufferPointer,
             finalizer: (UnsafeMutableRawBufferPointer) -> Void
         ) {
-
-            guard let finalizer = unsafe _finalizer else {
-                preconditionFailure("a foreign memory region's finalizer is taken exactly once")
-            }
-            unsafe _finalizer = nil
-            return unsafe (_region, finalizer)
+            _owns = false
+            return unsafe (_region, _finalizer)
         }
     }
 #endif

@@ -62,13 +62,13 @@ extension `Memory.Alignment Performance Tests` {
         }
 
         @Test
-        func `Alignment magnitudes can be computed one hundred thousand times`() {
+        func `Alignment magnitudes can be computed one hundred thousand times`() throws {
             let alignments: [Memory.Alignment] = [.`1`, .`2`, .`4`, .`8`, .`16`, .`4096`]
 
             var sum: UInt = 0
             for i in (0..<100_000) {
                 let alignment = alignments[i % alignments.count]
-                sum &+= alignment.magnitude(as: UInt.self)
+                sum &+= try alignment.magnitude(as: UInt.self)
             }
             _ = sum
         }

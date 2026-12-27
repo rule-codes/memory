@@ -6,7 +6,7 @@
 
         @inlinable
         public var capacity: Memory.Address.Count {
-            Memory.Address.Count(UInt(n))
+            Memory.Address.Count(UInt(clamping: n))
         }
 
         @inlinable

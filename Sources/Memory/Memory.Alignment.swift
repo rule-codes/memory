@@ -18,15 +18,15 @@ extension Memory.Alignment {
             throw .notPowerOfTwo(Int(clamping: value))
         }
 
-        self.shift = Memory.Shift(unchecked: UInt8(value.trailingZeroBitCount))
+        self.shift = Memory.Shift(truncating: UInt8(value.trailingZeroBitCount))
     }
 }
 
 extension Memory.Alignment {
 
     @usableFromInline
-    internal init(uncheckedShift: UInt8) {
-        self.shift = Memory.Shift(unchecked: uncheckedShift)
+    internal init(shift: UInt8) {
+        self.shift = Memory.Shift(truncating: shift)
     }
 }
 
@@ -34,43 +34,47 @@ extension Memory.Alignment {
 
     @inlinable
     public init<Value: ~Copyable & ~Escapable>(of _: Value.Type) {
-        self.init(uncheckedShift: UInt8(MemoryLayout<Value>.alignment.trailingZeroBitCount))
+        self.init(shift: UInt8(MemoryLayout<Value>.alignment.trailingZeroBitCount))
     }
 }
 
 extension Memory.Alignment {
 
-    public static let byte = Memory.Alignment(uncheckedShift: 0)
+    public static let byte = Memory.Alignment(shift: 0)
 
-    public static let `1` = Memory.Alignment(uncheckedShift: 0)
+    public static let `1` = Memory.Alignment(shift: 0)
 
-    public static let `2` = Memory.Alignment(uncheckedShift: 1)
+    public static let `2` = Memory.Alignment(shift: 1)
 
-    public static let word = Memory.Alignment(uncheckedShift: 2)
+    public static let word = Memory.Alignment(shift: 2)
 
-    public static let `4` = Memory.Alignment(uncheckedShift: 2)
+    public static let `4` = Memory.Alignment(shift: 2)
 
-    public static let `8` = Memory.Alignment(uncheckedShift: 3)
+    public static let `8` = Memory.Alignment(shift: 3)
 
-    public static let `16` = Memory.Alignment(uncheckedShift: 4)
+    public static let `16` = Memory.Alignment(shift: 4)
 
-    public static let `512` = Memory.Alignment(uncheckedShift: 9)
+    public static let `512` = Memory.Alignment(shift: 9)
 
-    public static let `1024` = Memory.Alignment(uncheckedShift: 10)
+    public static let `1024` = Memory.Alignment(shift: 10)
 
-    public static let `4096` = Memory.Alignment(uncheckedShift: 12)
+    public static let `4096` = Memory.Alignment(shift: 12)
 
-    public static let `8192` = Memory.Alignment(uncheckedShift: 13)
+    public static let `8192` = Memory.Alignment(shift: 13)
 
-    public static let `16384` = Memory.Alignment(uncheckedShift: 14)
+    public static let `16384` = Memory.Alignment(shift: 14)
 }
 
 extension Memory.Alignment {
 
     public func magnitude<Carrier: FixedWidthInteger>(
         as _: Carrier.Type = Carrier.self
-    ) -> Carrier {
-        shift.magnitude(as: Carrier.self)
+    ) throws(Self.Error) -> Carrier {
+        do throws(Memory.Shift.Error) {
+            return try shift.magnitude(as: Carrier.self)
+        } catch {
+            throw .shiftExceedsBitWidth(shift: UInt8(clamping: shift.bits), bitWidth: Carrier.bitWidth)
+        }
     }
 
     public func mask<Carrier: FixedWidthInteger>(
@@ -82,11 +86,8 @@ extension Memory.Alignment {
     public func validated<Carrier: FixedWidthInteger>(
         for _: Carrier.Type
     ) throws(Self.Error) -> Self {
-
-        let shiftCount = Int(bitPattern: shift.bits)
-        guard shiftCount < Carrier.bitWidth else {
-
-            throw .shiftExceedsBitWidth(shift: UInt8(shiftCount), bitWidth: Carrier.bitWidth)
+        guard shift.bits < Carrier.bitWidth else {
+            throw .shiftExceedsBitWidth(shift: UInt8(clamping: shift.bits), bitWidth: Carrier.bitWidth)
         }
         return self
     }
@@ -121,6 +122,7 @@ extension Memory.Alignment {
     public func align<Scalar: FixedWidthInteger>(
         upReportingOverflow value: Scalar
     ) -> (partialValue: Scalar, overflow: Bool) {
+        guard shift.bits < Scalar.bitWidth else { return (0, value > 0) }
         let mask: Scalar = shift.mask()
         let addition = value.addingReportingOverflow(mask)
         return (addition.partialValue & ~mask, addition.overflow)
@@ -170,7 +172,7 @@ extension Memory.Alignment: Swift::Comparable {
 extension Memory.Alignment: Swift::CustomStringConvertible {
 
     public var description: String {
-        "\(magnitude() as Int)"
+        "\(UInt64(1) << shift.bits)"
     }
 }
 
@@ -178,11 +180,7 @@ extension Memory.Alignment {
 
     @_disfavoredOverload
     @inlinable
-    public init(_ pageSize: Memory.Page.Size) {
-        do throws(Memory.Alignment.Error) {
-            self = try Memory.Alignment(pageSize.underlying)
-        } catch {
-            preconditionFailure("a page size is a valid alignment: \(error)")
-        }
+    public init(_ pageSize: Memory.Page.Size) throws(Self.Error) {
+        self = try Memory.Alignment(pageSize.underlying)
     }
 }

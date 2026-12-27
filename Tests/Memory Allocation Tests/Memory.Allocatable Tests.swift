@@ -22,7 +22,7 @@ extension `Memory.Allocatable Tests` {
                 self.byteCount = count
                 unsafe self.pointer = UnsafeMutableRawPointer.allocate(
                     byteCount: count,
-                    alignment: alignment.magnitude(as: Int.self)
+                    alignment: 1 << alignment.shift.bits
                 )
             }
 
@@ -72,32 +72,41 @@ extension `Memory.Allocatable Tests`.Surface {
 }
 
 extension `Memory.Allocatable Tests`.Surface.`Edge Case` {
-    @Test func `passthrough serves an alignment the base satisfies`() {
+    @Test func `passthrough serves an alignment the base satisfies`() throws {
         var allocator = `Memory.Allocatable Tests`.Surface.Region(
             byteCount: Memory.Address.Count(UInt(64)),
             alignment: .`16`
         ).allocator()
-        let address = allocator.allocate(count: Memory.Address.Count(UInt(32)), alignment: .`16`)
+        let address = try allocator.allocate(count: Memory.Address.Count(UInt(32)), alignment: .`16`)
         #expect(Memory.Alignment.`16`.isAligned(address.bitPattern))
     }
 
-    @Test(.timeLimit(.minutes(1))) func `passthrough traps when the base does not satisfy the requested alignment`() async {
-        await #expect(processExitsWith: .failure) {
-            var allocator = `Memory.Allocatable Tests`.Surface.Offset().allocator()
-            _ = allocator.allocate(count: Memory.Address.Count(UInt(8)), alignment: .`8`)
+    @Test func `passthrough refuses an alignment the base does not satisfy`() {
+        var allocator = `Memory.Allocatable Tests`.Surface.Offset().allocator()
+        #expect(throws: Memory.Allocator<`Memory.Allocatable Tests`.Surface.Offset>.Error.misaligned(required: .`8`)) {
+            _ = try allocator.allocate(count: Memory.Address.Count(UInt(8)), alignment: .`8`)
+        }
+    }
+
+    @Test func `passthrough refuses more bytes than the region has`() {
+        var allocator = `Memory.Allocatable Tests`.Surface.Offset().allocator()
+        #expect(
+            throws: Memory.Allocator<`Memory.Allocatable Tests`.Surface.Offset>.Error.insufficientCapacity(requested: 64, available: 63)
+        ) {
+            _ = try allocator.allocate(count: 64, alignment: .byte)
         }
     }
 }
 
 extension `Memory.Allocatable Tests`.Surface.Integration {
-    @Test func `a passthrough serves its region again after it is given back`() {
+    @Test func `a passthrough serves its region again after it is given back`() throws {
         var allocator = `Memory.Allocatable Tests`.Surface.Region(
             byteCount: Memory.Address.Count(UInt(64)),
             alignment: .`16`
         ).allocator()
         let count = Memory.Address.Count(UInt(64))
-        let first = allocator.allocate(count: count, alignment: .`16`)
+        let first = try allocator.allocate(count: count, alignment: .`16`)
         allocator.deallocate(first, count: count, alignment: .`16`)
-        #expect(allocator.allocate(count: count, alignment: .`16`) == first)
+        #expect(try allocator.allocate(count: count, alignment: .`16`) == first)
     }
 }

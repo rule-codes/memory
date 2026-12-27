@@ -13,6 +13,10 @@
         @Suite struct Integration {}
     }
 
+    extension Memory.Inline where n == -1 {
+        fileprivate static func belowZero() -> Self { Self() }
+    }
+
     extension `Memory.Inline Tests`.Unit {
         @Test func `capacity equals the value generic byte count`() {
             let inline = Memory.Inline<256>()
@@ -25,6 +29,11 @@
             let b = Memory.Inline<4096>()
             #expect(a.capacity.underlying.rawValue == 16)
             #expect(b.capacity.underlying.rawValue == 4096)
+        }
+
+        @Test func `a type of a negative byte count is an empty region`() {
+            let inline = Memory.Inline.belowZero()
+            #expect(inline.capacity == .zero)
         }
 
         @Test func `base is reachable and stable across reads`() {

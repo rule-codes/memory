@@ -9,27 +9,35 @@ extension Memory {
     public struct Heap: ~Copyable {
 
         @usableFromInline
-        internal let _base: UnsafeMutableRawPointer
+        internal let _base: Memory.Address
 
         @usableFromInline
         internal let _capacity: Memory.Address.Count
 
         @unsafe
         @inlinable
-        public init(adopting base: UnsafeMutableRawPointer, capacity: Memory.Address.Count) {
-            precondition(
-                capacity.underlying.rawValue <= UInt(Int.max),
-                "Memory.Heap capacity exceeds Int.max"
-            )
-            unsafe self._base = base
-            self._capacity = capacity
+        public init(adopting region: UnsafeMutableRawBufferPointer) {
+            if let base = region.baseAddress {
+                unsafe self._base = Memory.Address(base)
+            } else {
+                self._base = Memory.Address(_unchecked: Ordinal(1))
+            }
+            self._capacity = Memory.Address.Count(UInt(bitPattern: region.count))
         }
 
         @inlinable
         deinit {
             guard _capacity != .zero else { return }
-            unsafe _base.deallocate()
+            unsafe _pointer.deallocate()
         }
+    }
+}
+
+extension Memory.Heap {
+
+    @inlinable
+    internal var _pointer: UnsafeMutableRawPointer {
+        unsafe UnsafeMutableRawPointer(unchecked: _base)
     }
 }
 
@@ -39,7 +47,7 @@ extension Memory.Heap {
     @inlinable
     public consuming func take() -> (base: UnsafeMutableRawPointer, capacity: Memory.Address.Count) {
 
-        let result = unsafe (_base, _capacity)
+        let result = unsafe (_pointer, _capacity)
         discard self
         return unsafe result
     }
@@ -48,11 +56,11 @@ extension Memory.Heap {
     public var bytes: Swift::RawSpan {
         @_lifetime(borrow self)
         borrowing get {
-            let span = unsafe Swift::RawSpan(_unsafeStart: _base, byteCount: Int(bitPattern: _capacity))
+            let span = unsafe Swift::RawSpan(_unsafeStart: _pointer, byteCount: Int(bitPattern: _capacity))
             return unsafe _overrideLifetime(span, borrowing: self)
         }
     }
 }
 
 // SAFETY: a Heap is ~Copyable and is the one owner of its allocation, so the pointer moves with it.
-extension Memory.Heap: @unchecked Swift::Sendable {}
+extension Memory.Heap: Swift::Sendable {}

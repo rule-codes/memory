@@ -10,7 +10,7 @@
         ) -> Memory.Foreign {
             let raw = UnsafeMutableRawBufferPointer.allocate(
                 byteCount: Int(clamping: byteCount),
-                alignment: alignment.magnitude()
+                alignment: 1 << alignment.shift.bits
             )
             return unsafe Memory.Foreign(adopting: raw) { region in
                 unsafe region.deallocate()

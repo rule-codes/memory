@@ -15,47 +15,10 @@
                 Memory.Address.Count(_unchecked: Cardinal(value))
             }
 
-            static func address(_ value: UInt) -> Memory.Address {
-                Memory.Address(_unchecked: Ordinal(value))
-            }
-
             @Test
-            func `raw buffer accepts tagged Memory count and address`() {
-                let bytes: [UInt8] = [10, 20, 30, 40]
-
-                bytes.withUnsafeBytes { raw in
-                    let buffer = unsafe UnsafeRawBufferPointer(
-                        start: raw.baseAddress,
-                        count: Self.count(UInt(raw.count))
-                    )
-
-                    #expect(unsafe buffer[Self.address(2)] == 30)
-                }
-            }
-
-            @Test
-            func `mutable buffer writes through tagged Memory address`() {
-                var bytes: [UInt8] = [1, 2, 3, 4]
-
-                bytes.withUnsafeMutableBytes { raw in
-                    let buffer = unsafe UnsafeMutableRawBufferPointer(
-                        start: raw.baseAddress,
-                        count: Self.count(UInt(raw.count))
-                    )
-                    unsafe buffer[Self.address(1)] = 9
-                    #expect(unsafe buffer[Self.address(1)] == 9)
-                }
-
-                #expect(bytes == [1, 9, 3, 4])
-            }
-
-            @Test
-            func `raw allocation accepts tagged Memory count`() {
+            func `raw allocation accepts tagged Memory count`() throws {
                 let byteCount = Self.count(UInt(MemoryLayout<UInt64>.size))
-                let pointer = unsafe UnsafeMutableRawPointer.allocate(
-                    count: byteCount,
-                    alignment: .`8`
-                )
+                let pointer = unsafe try #require(UnsafeMutableRawPointer.allocate(count: byteCount, alignment: .`8`))
                 defer { unsafe pointer.deallocate() }
 
                 unsafe pointer.storeBytes(of: UInt64(0xCAFE_BABE), as: UInt64.self)
@@ -84,13 +47,10 @@
             }
 
             @Test
-            func `memory property copies the bytes of a span`() {
+            func `memory property copies the bytes of a span`() throws {
                 let source: [UInt32] = [11, 22]
                 let byteCount = Self.count(UInt(MemoryLayout<UInt32>.stride * source.count))
-                let destination = unsafe UnsafeMutableRawPointer.allocate(
-                    count: byteCount,
-                    alignment: .`4`
-                )
+                let destination = unsafe try #require(UnsafeMutableRawPointer.allocate(count: byteCount, alignment: .`4`))
                 defer { unsafe destination.deallocate() }
 
                 unsafe destination.memory.copy(from: source.span.bytes)
@@ -98,6 +58,22 @@
                 let typed = unsafe destination.assumingMemoryBound(to: UInt32.self)
                 #expect(unsafe typed[0] == 11)
                 #expect(unsafe typed[1] == 22)
+            }
+
+            @Test
+            func `no pointer is given for a request that no memory can hold`() throws {
+                #expect(unsafe UnsafeMutableRawPointer.allocate(count: Self.count(UInt.max), alignment: .`8`) == nil)
+                let half = try Memory.Alignment(Cardinal(UInt(1) << (UInt.bitWidth - 1)))
+                #expect(unsafe UnsafeMutableRawPointer.allocate(count: Self.count(1), alignment: half) == nil)
+            }
+
+            @Test
+            func `copying an empty span writes nothing`() {
+                let destination = UnsafeMutableRawPointer.allocate(byteCount: 1, alignment: 1)
+                defer { unsafe destination.deallocate() }
+                unsafe destination.storeBytes(of: 7, as: UInt8.self)
+                unsafe destination.memory.copy(from: RawSpan())
+                #expect(unsafe destination.load(as: UInt8.self) == 7)
             }
         }
     }

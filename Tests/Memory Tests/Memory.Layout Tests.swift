@@ -53,9 +53,15 @@ import Testing
         }
     }
 
-    @Test func `the alignment of a type is the alignment the standard library gives it`() {
+    @Test func `the alignment of a type is the alignment the standard library gives it`() throws {
         #expect(Memory.Alignment(of: UInt8.self) == .byte)
-        #expect(Memory.Alignment(of: UInt64.self).magnitude(as: Int.self) == MemoryLayout<UInt64>.alignment)
+        #expect(try Memory.Alignment(of: UInt64.self).magnitude(as: Int.self) == MemoryLayout<UInt64>.alignment)
         #expect(Memory.Alignment(of: Narrow.self) == .`4`)
+    }
+
+    @Test func `the largest count of bytes an Int holds has a layout`() throws {
+        let bytes = UInt(Int.max)
+        let layout = try Memory.Layout(header: Void.self, element: UInt8.self, count: Index<UInt8>.Count(bytes))
+        #expect(layout.size == Memory.Address.Count(bytes))
     }
 }

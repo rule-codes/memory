@@ -71,6 +71,18 @@
         }
 
         @Test
+        func `an empty region is adopted and given back once`() {
+            let census = Memory.Foreign.Census()
+            do {
+                let empty = unsafe UnsafeMutableRawBufferPointer(start: nil, count: 0)
+                let foreign = unsafe Memory.Foreign(adopting: empty) { _ in census.record() }
+                #expect(foreign.capacity == .zero)
+                #expect(foreign.base.bitPattern != 0)
+            }
+            #expect(census.invocations == 1)
+        }
+
+        @Test
         func `owner-object release is closure capture`() {
             final class Owner {}
             weak var observed: Owner?

@@ -13,12 +13,11 @@ extension Memory.Allocator.Pool: Memory.Allocator.`Protocol` where Resource: ~Co
         guard count <= slot else {
             throw .requestExceedsSlot(requested: count, slot: slot)
         }
-        guard alignment.isAligned(_slotAlignment.magnitude(as: UInt.self)) else {
+        guard alignment.shift <= _slotAlignment.shift else {
             throw .alignmentExceedsSlot(requested: alignment, slot: _slotAlignment)
         }
 
-        let pointer = unsafe try _pointer(at: allocate())
-        return unsafe Memory.Address(pointer)
+        return try _address(at: allocate())
     }
 
     @inlinable
@@ -29,7 +28,8 @@ extension Memory.Allocator.Pool: Memory.Allocator.`Protocol` where Resource: ~Co
     ) {
 
         do throws(Error) {
-            unsafe try deallocate(UnsafeMutableRawPointer(address))
+            guard let pointer = unsafe UnsafeMutableRawPointer(address) else { return }
+            unsafe try deallocate(pointer)
         } catch {
 
         }

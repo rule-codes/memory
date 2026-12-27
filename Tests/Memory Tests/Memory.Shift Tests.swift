@@ -19,9 +19,9 @@ extension `Memory.Shift Tests`.`Memory shifts preserve powers masks and carrier 
 extension `Memory.Shift Tests`.`Memory shifts preserve powers masks and carrier width validation`.`Memory shifts derive powers and masks within the validated carrier width` {
     @Test
     func `magnitude computes the power of two within carrier width`() throws {
-        #expect(Memory.Shift.zero.magnitude(as: UInt8.self) == 1)
-        #expect(Memory.Shift.three.magnitude(as: UInt8.self) == 8)
-        #expect(Memory.Shift.twelve.magnitude(as: UInt64.self) == 4096)
+        #expect(try Memory.Shift.zero.magnitude(as: UInt8.self) == 1)
+        #expect(try Memory.Shift.three.magnitude(as: UInt8.self) == 8)
+        #expect(try Memory.Shift.twelve.magnitude(as: UInt64.self) == 4096)
     }
 
     @Test
@@ -57,28 +57,51 @@ extension `Memory.Shift Tests`.`Memory shifts preserve powers masks and carrier 
     @Test
     func `magnitude at the carrier-width boundary succeeds`() throws {
         let boundary = try Memory.Shift(7)
-        #expect(boundary.magnitude(as: UInt8.self) == 128)
+        #expect(try boundary.magnitude(as: UInt8.self) == 128)
         #expect(boundary.mask(as: UInt8.self) == 127)
 
         let top = try Memory.Shift(63)
-        #expect(top.magnitude(as: UInt64.self) == (1 << 63))
+        #expect(try top.magnitude(as: UInt64.self) == (1 << 63))
         #expect(top.mask(as: UInt64.self) == UInt64.max >> 1)
     }
 
-    @Test(.timeLimit(.minutes(1)))
-    func `over-width magnitude traps instead of silently producing zero`() async throws {
-        await #expect(processExitsWith: .failure) {
-            let shift = try Memory.Shift(8)
-            _ = shift.magnitude(as: UInt8.self)
+    @Test
+    func `a magnitude that the type cannot hold is refused`() throws {
+        let shift = try Memory.Shift(8)
+        #expect(throws: Memory.Shift.Error.outOfRange(value: 8, maximum: 7)) {
+            _ = try shift.magnitude(as: UInt8.self)
+        }
+        let alignment = Memory.Alignment.`512`
+        let error = Memory.Alignment.Error.shiftExceedsBitWidth(shift: 9, bitWidth: 8)
+        #expect(throws: error) { _ = try alignment.magnitude(as: Int8.self) }
+        #expect(error.description == "shift 9 exceeds carrier bit width 8")
+    }
+
+    @Test
+    func `an alignment is validated for the types that hold its magnitude`() throws {
+        let alignment = try Memory.Alignment(256)
+        #expect(try alignment.validated(for: UInt16.self) == alignment)
+        #expect(throws: Memory.Alignment.Error.shiftExceedsBitWidth(shift: 8, bitWidth: 8)) {
+            _ = try alignment.validated(for: UInt8.self)
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
-    func `over-width mask traps instead of silently producing all ones`() async throws {
-        await #expect(processExitsWith: .failure) {
-            let shift = try Memory.Shift(32)
-            _ = shift.mask(as: UInt32.self)
-        }
+    @Test
+    func `the mask of a wide shift covers every bit of a narrow type`() throws {
+        #expect(try Memory.Shift(8).mask(as: UInt8.self) == UInt8.max)
+        #expect(try Memory.Shift(63).mask(as: UInt32.self) == UInt32.max)
+        #expect(try Memory.Shift(9).mask(as: Int8.self) == -1)
+    }
+
+    @Test
+    func `a shift past the largest one is refused`() {
+        #expect(throws: Memory.Shift.Error.outOfRange(value: 64, maximum: 63)) { _ = try Memory.Shift(64) }
+    }
+
+    @Test
+    func `the largest alignment is written as a positive number`() throws {
+        #expect(try Memory.Alignment(Cardinal(UInt(1) << 63)).description == "9223372036854775808")
+        #expect(Memory.Alignment.`4096`.description == "4096")
     }
 }
 

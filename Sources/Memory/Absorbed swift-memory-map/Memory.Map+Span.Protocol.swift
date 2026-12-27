@@ -10,12 +10,12 @@
         public var span: Swift::Span<Byte> {
             @_lifetime(borrow self)
             borrowing get {
-                guard let region else {
-                    preconditionFailure("Memory.Map.span accessed after unmap")
-                }
-                let start = unsafe (region.base.pointer + Int(bitPattern: offset))
+                guard let region, let base = unsafe region.base.pointer,
+                    let count = Int(exactly: length.underlying)
+                else { return Swift::Span() }
+                let start = unsafe (base + Int(bitPattern: offset))
                     .assumingMemoryBound(to: Byte.self)
-                let s = unsafe Swift::Span(_unsafeStart: start, count: Int(bitPattern: length))
+                let s = unsafe Swift::Span(_unsafeStart: start, count: count)
                 return unsafe _overrideLifetime(s, borrowing: self)
             }
         }

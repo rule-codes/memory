@@ -39,6 +39,30 @@
         }
     }
 
+    extension `Memory.Aligned Tests`.`Edge Case` {
+        @Test
+        func `a buffer of no bytes keeps its alignment and grows`() throws {
+            var buffer = try Memory.Aligned(byteCount: 0, alignment: .`4096`)
+            #expect(buffer.count == .zero)
+            let isAligned = buffer.isAligned(to: .`4096`)
+            #expect(isAligned)
+            let isEmpty = buffer.bytes.isEmpty
+            #expect(isEmpty)
+            try buffer.reserve(minimum: 3)
+            #expect(buffer.count >= 3)
+        }
+
+        @Test(arguments: [UInt(Int.max) + 1, UInt.max])
+        func `more bytes than an Int counts are refused`(_ count: UInt) {
+            do throws(Memory.Aligned.Error) {
+                _ = try Memory.Aligned.zeroed(byteCount: Index<Byte>.Count(count), alignment: .byte)
+                Issue.record("an unrepresentable count was allocated")
+            } catch {
+                #expect(error == .allocationFailed)
+            }
+        }
+    }
+
     extension `Memory.Aligned Tests`.Integration {
         @Test
         func `the span shows what was written through the mutable span`() throws {

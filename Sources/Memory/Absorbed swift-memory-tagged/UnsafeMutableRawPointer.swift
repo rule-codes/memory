@@ -1,5 +1,4 @@
 #if TaggedMemory
-    public import Cardinal
     public import Property
     public import Tagged
 
@@ -14,11 +13,8 @@
         public static func allocate(
             count: Memory.Address.Count,
             alignment: Memory.Alignment
-        ) -> Self {
-            Self.allocate(
-                byteCount: Int(clamping: count),
-                alignment: alignment.magnitude()
-            )
+        ) -> Self? {
+            unsafe allocate(bytes: count, alignment: alignment)
         }
     }
 #endif

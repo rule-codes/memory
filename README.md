@@ -65,7 +65,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Memory.Allocatable` (typealias)
 - `Memory.Allocating` (typealias)
 - `Memory.Allocator` (struct)
-- `Memory.Allocator.Error` (typealias)
+- `Memory.Allocator.Error` (enum)
 - `Memory.Allocator.Pool` (struct)
 - `Memory.Allocator.Pool.Error` (typealias)
 - `Memory.Allocator.Pool.Slot` (typealias)
@@ -118,9 +118,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Memory.Shared.Error` (enum)
 - `Memory.Shared.Options` (struct)
 - `Memory.Shift` (struct)
-- `Memory.Shift.Domain` (typealias)
 - `Memory.Shift.Error` (enum)
-- `Memory.Shift.Underlying` (typealias)
 - `Tagged.Error` (enum)
 
 ### Memory_Aligned

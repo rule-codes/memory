@@ -19,12 +19,12 @@
 
             let (alignedAddress, roundingOverflow) = alignment.align(upReportingOverflow: currentAddress)
             guard !roundingOverflow,
-                let offset = Int(exactly: alignedAddress - start.bitPattern)
+                let offset = Int(exactly: alignedAddress &- start.bitPattern)
             else {
                 throw .insufficientCapacity(requested: count, available: .zero)
             }
 
-            let alignedCursor = Memory.Address.Count(_unchecked: Cardinal(UInt(offset)))
+            let alignedCursor = Memory.Address.Count(_unchecked: Cardinal(UInt(bitPattern: offset)))
 
             let endCursor: Memory.Address.Count
             do throws(Cardinal.Error) {

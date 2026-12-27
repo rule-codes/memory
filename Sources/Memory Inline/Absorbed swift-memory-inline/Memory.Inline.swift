@@ -6,7 +6,7 @@
         @frozen public struct Inline<let n: Int>: ~Copyable {
 
             @usableFromInline
-            package var _deinitWorkaround: AnyObject? = nil
+            package var _deinitWorkaround: (any AnyObject & Sendable)? = nil
 
             @usableFromInline
             package var _storage: _Raw
@@ -23,14 +23,9 @@
 
         @inlinable
         package static var _alignment: Memory.Alignment {
-            do {
-                return try Memory.Alignment(Cardinal(UInt(MemoryLayout<AnyObject?>.alignment)))
-            } catch {
-                preconditionFailure("A type's alignment is a power of two")
-            }
+            Memory.Alignment(of: AnyObject?.self)
         }
     }
 
-    // SAFETY: an Inline is ~Copyable, holds its bytes in place, and its one reference is always nil.
-    extension Memory.Inline: @unchecked Sendable {}
+    extension Memory.Inline: Sendable {}
 #endif

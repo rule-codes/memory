@@ -36,7 +36,7 @@
             Self.record("UnsafeMutableRawPointer.allocate(count:alignment:)", expected: 1) {
                 let pointer = unsafe UnsafeMutableRawPointer.allocate(count: Self.count, alignment: .`16`)
                 Benchmark.consume(unsafe pointer)
-                unsafe pointer.deallocate()
+                unsafe pointer?.deallocate()
             }
         }
 
@@ -54,24 +54,6 @@
             let source = unsafe UnsafeRawPointer(Self.integers)
             Self.record("Property.copy(from:)", expected: 0) {
                 unsafe start.memory.copy(from: RawSpan(_unsafeStart: source, byteCount: 32))
-            }
-        }
-
-        @Test
-        func `UnsafeMutableRawBufferPointer subscript by address makes no allocation`() {
-            let buffer = unsafe Self.buffer
-            let index = Memory.Address(_unchecked: .zero)
-            Self.record("UnsafeMutableRawBufferPointer.subscript(_:)", expected: 0) {
-                Benchmark.consume(unsafe buffer[index])
-            }
-        }
-
-        @Test
-        func `UnsafeRawBufferPointer subscript by address makes no allocation`() {
-            let buffer = unsafe UnsafeRawBufferPointer(Self.buffer)
-            let index = Memory.Address(_unchecked: .zero)
-            Self.record("UnsafeRawBufferPointer.subscript(_:)", expected: 0) {
-                Benchmark.consume(unsafe buffer[index])
             }
         }
     }

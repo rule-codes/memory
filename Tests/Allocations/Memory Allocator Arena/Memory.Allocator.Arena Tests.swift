@@ -9,11 +9,11 @@
     extension Allocations {
         typealias Arena = Memory.Allocator<Memory.Foreign>.Arena
 
-        // SAFETY: allocated once and never freed; the serialized counted calls are its only users.
-        nonisolated(unsafe) static let buffer = UnsafeMutableRawBufferPointer.allocate(
-            byteCount: 256,
-            alignment: 16
-        )
+        static let address = unsafe Memory.Address(UnsafeMutableRawPointer.allocate(byteCount: 256, alignment: 16))
+
+        static var buffer: UnsafeMutableRawBufferPointer {
+            unsafe UnsafeMutableRawBufferPointer(start: UnsafeMutableRawPointer(unchecked: Self.address), count: 256)
+        }
 
         static let slot = Memory.Address.Count(UInt(16))
 

@@ -52,7 +52,11 @@
         func `Memory.Allocator.allocate(count:alignment:) makes no allocation`() {
             var allocator = Memory.Allocator(Self.foreign())
             Self.record("Memory.Allocator.allocate(count:alignment:)", expected: 0) {
-                Benchmark.consume(allocator.allocate(count: Self.slot, alignment: .`16`))
+                do throws(Memory.Allocator<Memory.Foreign>.Error) {
+                    Benchmark.consume(try allocator.allocate(count: Self.slot, alignment: .`16`))
+                } catch {
+                    preconditionFailure("the region holds the slot: \(error)")
+                }
             }
         }
 

@@ -37,33 +37,32 @@ extension Memory.Shift {
 extension Memory.Shift {
 
     @inlinable
-    package init(unchecked value: UInt8) {
-        assert(value <= Self.limit, "Shift value out of range")
-        self.rawValue = Tagged(_unchecked: Cardinal(UInt(value)))
+    package init(truncating value: UInt8) {
+        self.rawValue = Tagged(_unchecked: Cardinal(UInt(value & Self.limit)))
     }
 }
 
 extension Memory.Shift {
 
-    public static let zero = Memory.Shift(unchecked: 0)
+    public static let zero = Memory.Shift(truncating: 0)
 
-    public static let one = Memory.Shift(unchecked: 1)
+    public static let one = Memory.Shift(truncating: 1)
 
-    public static let two = Memory.Shift(unchecked: 2)
+    public static let two = Memory.Shift(truncating: 2)
 
-    public static let three = Memory.Shift(unchecked: 3)
+    public static let three = Memory.Shift(truncating: 3)
 
-    public static let four = Memory.Shift(unchecked: 4)
+    public static let four = Memory.Shift(truncating: 4)
 
-    public static let nine = Memory.Shift(unchecked: 9)
+    public static let nine = Memory.Shift(truncating: 9)
 
-    public static let kilo = Memory.Shift(unchecked: 10)
+    public static let kilo = Memory.Shift(truncating: 10)
 
-    public static let twelve = Memory.Shift(unchecked: 12)
+    public static let twelve = Memory.Shift(truncating: 12)
 
-    public static let `8k` = Memory.Shift(unchecked: 13)
+    public static let `8k` = Memory.Shift(truncating: 13)
 
-    public static let fourteen = Memory.Shift(unchecked: 14)
+    public static let fourteen = Memory.Shift(truncating: 14)
 }
 
 extension Memory.Shift {
@@ -71,29 +70,16 @@ extension Memory.Shift {
     @inlinable
     public func magnitude<Carrier: FixedWidthInteger>(
         as _: Carrier.Type = Carrier.self
-    ) -> Carrier {
-        do throws(Self.Error) {
-            _ = try validated(for: Carrier.self)
-        } catch {
-            preconditionFailure(
-                "Memory.Shift \(bits) exceeds \(Carrier.bitWidth)-bit carrier width"
-            )
-        }
-        return Carrier(1) << Int(bitPattern: bits)
+    ) throws(Self.Error) -> Carrier {
+        _ = try validated(for: Carrier.self)
+        return Carrier(truncatingIfNeeded: 1) << bits
     }
 
     @inlinable
     public func mask<Carrier: FixedWidthInteger>(
         as _: Carrier.Type = Carrier.self
     ) -> Carrier {
-        do throws(Self.Error) {
-            _ = try validated(for: Carrier.self)
-        } catch {
-            preconditionFailure(
-                "Memory.Shift \(bits) exceeds \(Carrier.bitWidth)-bit carrier width"
-            )
-        }
-        return (Carrier(1) << Int(bitPattern: bits)) &- 1
+        (Carrier(truncatingIfNeeded: 1) << bits) &- Carrier(truncatingIfNeeded: 1)
     }
 
     @inlinable
@@ -102,7 +88,7 @@ extension Memory.Shift {
     ) throws(Self.Error) -> Self {
         let count = Int(bitPattern: bits)
         guard count < Carrier.bitWidth else {
-            throw .outOfRange(value: count, maximum: UInt8(Carrier.bitWidth - 1))
+            throw .outOfRange(value: count, maximum: UInt8(clamping: Carrier.bitWidth - 1))
         }
         return self
     }
