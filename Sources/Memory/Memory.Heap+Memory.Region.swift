@@ -25,6 +25,12 @@ extension Memory.Heap: Memory.Region {
         _base
     }
 
+    @unsafe
+    @inlinable
+    public var pointer: UnsafeMutableRawPointer {
+        unsafe _pointer
+    }
+
     @inlinable
     public var capacity: Memory.Address.Count {
         _capacity.count

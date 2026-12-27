@@ -36,6 +36,14 @@
         }
 
         @Test
+        func `the pointer is the base address, also without a region`() {
+            let empty = unsafe Memory.Foreign(adopting: UnsafeMutableRawBufferPointer(start: nil, count: 0)) { _ in }
+            #expect(unsafe Memory.Address(empty.pointer) == empty.base)
+            let foreign = Memory.Foreign.fixture(byteCount: 64, census: Memory.Foreign.Census())
+            #expect(unsafe Memory.Address(foreign.pointer) == foreign.base)
+        }
+
+        @Test
         func `take transfers custody without invoking and the guarded deinit does not double-run`() {
             let census = Memory.Foreign.Census()
             let foreign = Memory.Foreign.fixture(byteCount: 64, census: census)

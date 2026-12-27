@@ -12,6 +12,15 @@
             }
         }
 
+        @unsafe
+        @inlinable
+        public var pointer: UnsafeMutableRawPointer {
+            switch _storage {
+            case .inline(let arm): unsafe arm.pointer
+            case .heap(let arm): unsafe arm.pointer
+            }
+        }
+
         @inlinable
         public var capacity: Memory.Address.Count {
             switch _storage {

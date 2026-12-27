@@ -17,6 +17,10 @@ extension Memory.Allocator: Memory.Region where Resource: ~Copyable {
     @inlinable
     public var base: Memory.Address { resource.base }
 
+    @unsafe
+    @inlinable
+    public var pointer: UnsafeMutableRawPointer { unsafe resource.pointer }
+
     @inlinable
     public var capacity: Memory.Address.Count { resource.capacity }
 }

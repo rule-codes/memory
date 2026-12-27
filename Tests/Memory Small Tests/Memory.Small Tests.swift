@@ -18,6 +18,12 @@
                 #expect(capacity == 8)
             }
 
+            @Test(arguments: [8, 64] as [UInt])
+            func `the pointer is the base address, inline and on the heap`(_ count: UInt) {
+                let small = Memory.Small<8>(byteCount: Memory.Address.Count(count), alignment: .`8`)
+                #expect(unsafe Memory.Address(small.pointer) == small.base)
+            }
+
             @Test func `inline budget boundary stays inline`() {
                 let small = Memory.Small<8>(
                     byteCount: Memory.Address.Count(UInt(8)),

@@ -58,16 +58,17 @@ extension `Memory.Allocatable Tests`.Surface.Unit {
 extension `Memory.Allocatable Tests`.Surface {
     @safe
     struct Offset: Memory.Allocatable, ~Copyable {
-        let pointer: UnsafeMutableRawPointer
+        let allocation: UnsafeMutableRawPointer
 
         init() {
-            unsafe self.pointer = UnsafeMutableRawPointer.allocate(byteCount: 64, alignment: 16)
+            unsafe self.allocation = UnsafeMutableRawPointer.allocate(byteCount: 64, alignment: 16)
         }
 
-        var base: Memory.Address { unsafe Memory.Address(pointer.advanced(by: 1)) }
+        var pointer: UnsafeMutableRawPointer { unsafe allocation.advanced(by: 1) }
+        var base: Memory.Address { unsafe Memory.Address(pointer) }
         var capacity: Memory.Address.Count { Memory.Address.Count(UInt(63)) }
 
-        deinit { unsafe pointer.deallocate() }
+        deinit { unsafe allocation.deallocate() }
     }
 }
 

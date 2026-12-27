@@ -8,6 +8,8 @@ extension Memory {
 
         var base: Memory.Address { get }
 
+        @unsafe var pointer: UnsafeMutableRawPointer { get }
+
         var capacity: Memory.Address.Count { get }
     }
 }

@@ -9,6 +9,14 @@
             Memory.Address.Count(UInt(clamping: n))
         }
 
+        @unsafe
+        @inlinable
+        public var pointer: UnsafeMutableRawPointer {
+            withUnsafePointer(to: _storage) { pointer in
+                unsafe UnsafeMutableRawPointer(mutating: pointer)
+            }
+        }
+
         @inlinable
         public var base: Memory.Address {
 

@@ -43,6 +43,11 @@
             #expect(first == second)
         }
 
+        @Test func `the pointer is the base address`() {
+            let inline = Memory.Inline<128>()
+            #expect(unsafe Memory.Address(inline.pointer) == inline.base)
+        }
+
         @Test func `conforms Memory Region generically`() {
             func capacity<R: Memory.Region & ~Copyable>(_ region: borrowing R) -> Memory.Address.Count {
                 region.capacity

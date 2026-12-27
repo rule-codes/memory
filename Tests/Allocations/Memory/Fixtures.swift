@@ -36,6 +36,9 @@
 
     struct Fixed: Memory.Allocatable {
         var base: Memory.Address { Allocations.address }
+        var pointer: UnsafeMutableRawPointer {
+            unsafe UnsafeMutableRawPointer(unchecked: Allocations.address)
+        }
         var capacity: Memory.Address.Count { Allocations.count }
     }
 

@@ -97,16 +97,17 @@ extension `Memory.Pool Tests`.Test {
 
     @safe
     struct Offset: Memory.Region, ~Copyable {
-        let pointer: UnsafeMutableRawPointer
+        let allocation: UnsafeMutableRawPointer
 
         init() {
-            unsafe self.pointer = UnsafeMutableRawPointer.allocate(byteCount: 256, alignment: 16)
+            unsafe self.allocation = UnsafeMutableRawPointer.allocate(byteCount: 256, alignment: 16)
         }
 
-        var base: Memory.Address { unsafe Memory.Address(pointer.advanced(by: 4)) }
+        var pointer: UnsafeMutableRawPointer { unsafe allocation.advanced(by: 4) }
+        var base: Memory.Address { unsafe Memory.Address(pointer) }
         var capacity: Memory.Address.Count { Memory.Address.Count(UInt(252)) }
 
-        deinit { unsafe pointer.deallocate() }
+        deinit { unsafe allocation.deallocate() }
     }
 
     @Test func `a backing whose base is not aligned to the slot alignment is rejected`() {
@@ -152,6 +153,7 @@ extension `Memory.Pool Tests`.Test {
     struct Fixed: Memory.Region {
         var base: Memory.Address
         var capacity: Memory.Address.Count
+        var pointer: UnsafeMutableRawPointer { unsafe UnsafeMutableRawPointer(unchecked: base) }
     }
 
     static func refusal(base: UInt = 4096, capacity: UInt, slot: UInt, alignment: Memory.Alignment = .`8`) -> Memory.Pool.Error? {

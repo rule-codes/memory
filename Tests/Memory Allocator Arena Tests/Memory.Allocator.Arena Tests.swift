@@ -23,6 +23,8 @@
                     )
                 }
 
+                var pointer: UnsafeMutableRawPointer { unsafe UnsafeMutableRawPointer(unchecked: base) }
+
                 var base: Memory.Address {
                     Memory.Address(_unchecked: Ordinal(heap.base.bitPattern + UInt(offset)))
                 }
@@ -35,6 +37,7 @@
             private struct AddressMetadata: Memory.Region {
                 let base: Memory.Address
                 let capacity: Memory.Address.Count
+                var pointer: UnsafeMutableRawPointer { unsafe UnsafeMutableRawPointer(unchecked: base) }
             }
 
             @Test(arguments: [0, 1, 3, 7, 15], [1, 2, 4, 8, 16])

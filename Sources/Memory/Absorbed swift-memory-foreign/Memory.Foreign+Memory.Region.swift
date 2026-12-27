@@ -9,6 +9,12 @@
             return unsafe Memory.Address(base)
         }
 
+        @unsafe
+        @inlinable
+        public var pointer: UnsafeMutableRawPointer {
+            unsafe UnsafeMutableRawPointer(unchecked: base)
+        }
+
         @inlinable
         public var capacity: Memory.Address.Count {
             Memory.Address.Count(UInt(bitPattern: unsafe _region.count))

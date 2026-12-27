@@ -16,6 +16,14 @@ extension `Memory.Region Tests` {
             #expect(count == 37)
         }
 
+        @Test(arguments: [0, 64] as [UInt])
+        func `the pointer of a heap region and of its allocator is the base address`(_ count: UInt) {
+            let heap = Memory.Heap(byteCount: Memory.Address.Count(count), alignment: .`8`)
+            #expect(unsafe Memory.Address(heap.pointer) == heap.base)
+            let allocator = Memory.Allocator(heap)
+            #expect(unsafe Memory.Address(allocator.pointer) == allocator.base)
+        }
+
         @Test
         func `zero length allocation remains an owned empty region`() {
             let heap = Memory.Heap(byteCount: 0, alignment: .byte)
