@@ -90,7 +90,7 @@
         public var bytes: Swift.Span<Byte> {
             @_lifetime(borrow self)
             borrowing get {
-                unsafe Swift.Span(_unsafeStart: bytePointer, count: count)
+                unsafe Swift.Span(_unsafeStart: bytePointer, count: Int(bitPattern: count))
             }
         }
 
@@ -117,7 +117,7 @@
         public var mutableSpan: Span<Byte>.Mutable {
             @_lifetime(&self)
             mutating get {
-                unsafe Span<Byte>.Mutable(_unsafeStart: bytePointer, count: count)
+                unsafe Span<Byte>.Mutable(_unsafeStart: bytePointer, count: Int(bitPattern: count))
             }
         }
     }

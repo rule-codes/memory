@@ -158,7 +158,7 @@ extension Memory.Allocator.Pool where Resource: ~Copyable {
 
         try _grow()
         let slot = _nextUnused
-        _nextUnused += .one
+        _nextUnused = _nextUnused.successor.saturating()
         _allocationBits[slot.retag(Bit.self)] = true
         return slot
     }
