@@ -43,4 +43,7 @@
     }
 
     extension Memory.Allocator.Arena: Sendable where Resource: ~Copyable & Sendable {}
+
+    extension Memory.Allocator.Arena: Swift.Equatable where Resource: Swift.Equatable {}
+    extension Memory.Allocator.Arena: Swift.Hashable where Resource: Swift.Hashable {}
 #endif

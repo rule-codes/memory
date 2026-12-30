@@ -39,4 +39,8 @@
             return span[index]
         }
     }
+
+    extension Memory.Cursor: Swift.Sendable where Base: Swift.Sendable {}
+    extension Memory.Cursor: Swift.Equatable where Base: Swift.Equatable {}
+    extension Memory.Cursor: Swift.Hashable where Base: Swift.Hashable {}
 #endif

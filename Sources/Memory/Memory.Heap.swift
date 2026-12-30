@@ -61,6 +61,3 @@ extension Memory.Heap {
         }
     }
 }
-
-// SAFETY: a Heap is ~Copyable and is the one owner of its allocation, so the pointer moves with it.
-extension Memory.Heap: Swift::Sendable {}

@@ -26,3 +26,6 @@ extension Memory.Allocator: Memory.Region where Resource: ~Copyable {
 }
 
 extension Memory.Allocator: Sendable where Resource: ~Copyable & Sendable {}
+
+extension Memory.Allocator: Swift.Equatable where Resource: Swift.Equatable {}
+extension Memory.Allocator: Swift.Hashable where Resource: Swift.Hashable {}

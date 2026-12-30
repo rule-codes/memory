@@ -9,7 +9,7 @@
     extension Memory {
 
         @safe
-        @frozen public struct Aligned: ~Copyable, Sendable {
+        @frozen public struct Aligned: ~Copyable {
 
             @usableFromInline
             let _base: Memory.Address
