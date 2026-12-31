@@ -15,6 +15,7 @@ let package = Package(
         .library(name: "Memory", targets: ["Memory"]),
         .library(name: "Memory Allocation", targets: ["Memory Allocation"]),
         .library(name: "Memory Aligned", targets: ["Memory Aligned"]),
+        .library(name: "Memory Peak Test Support", targets: ["Memory Peak Test Support"]),
         .library(name: "Memory Small", targets: ["Memory Small"]),
         .library(name: "Memory Inline", targets: ["Memory Inline"]),
         .library(name: "Memory Allocator Arena", targets: ["Memory Allocator Arena"]),
@@ -104,6 +105,15 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Growth"])),
             ],
             path: "Sources/Memory Aligned"
+        ),
+        .target(
+            name: "Memory Peak Test Support",
+            dependencies: [
+                .product(name: "Cardinal", package: "cardinal"),
+                .target(name: "Memory"),
+            ],
+            path: "Tests/Memory Peak Test Support",
+            swiftSettings: [.enableExperimentalFeature("Extern")]
         ),
         .target(
             name: "Memory Small",

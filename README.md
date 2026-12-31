@@ -16,6 +16,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "Memory Inline", package: "memory")`
 - `.product(name: "Memory Allocator Arena", package: "memory")`
 - `.product(name: "Memory Test Support", package: "memory")`
+- `.product(name: "Memory Peak Test Support", package: "memory")`
 - `.product(name: "Memory Foreign Test Support", package: "memory")`
 
 Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
@@ -35,6 +36,7 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 - `Memory Inline` (library)
 - `Memory Allocator Arena` (library)
 - `Memory Test Support` (library)
+- `Memory Peak Test Support` (library)
 - `Memory Foreign Test Support` (library)
 
 ## Traits
@@ -159,6 +161,10 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 ### Memory_Small
 
 - `Memory.Small` (struct)
+
+### Memory_Peak_Test_Support
+
+- `Memory.Peak` (enum)
 
 ### Memory_Test_Support
 
