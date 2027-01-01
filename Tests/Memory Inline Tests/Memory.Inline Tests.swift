@@ -6,7 +6,7 @@
 
     @testable import Memory_Inline
 
-    @Suite(.serialized)
+    @Suite
     struct `Memory.Inline Tests` {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}

@@ -4,7 +4,7 @@ import Testing
 enum `Memory.Alignment Performance Tests` {}
 
 extension `Memory.Alignment Performance Tests` {
-    @Suite(.serialized)
+    @Suite
     struct `Memory alignments support repeated checks rounding and derived value access` {
 
         @Test

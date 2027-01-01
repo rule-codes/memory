@@ -9,7 +9,7 @@
     enum `Memory.Allocator+Memory.Inline Tests` {}
 
     extension `Memory.Allocator+Memory.Inline Tests` {
-        @Suite(.serialized)
+        @Suite
         struct `Memory.Allocator Inline Backed Tests` {
             @Suite struct Unit {}
             @Suite struct `Edge Case` {}

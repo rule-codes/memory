@@ -5,7 +5,7 @@ import Testing
 enum `Memory.Allocatable Tests` {}
 
 extension `Memory.Allocatable Tests` {
-    @Suite(.serialized)
+    @Suite
     struct Surface {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
