@@ -1,4 +1,5 @@
 import Memory
+import Standard_Library_Extensions_Test_Support
 import Tagged
 import Testing
 
@@ -48,7 +49,7 @@ import Testing
         #expect(unsafe UnsafeMutableRawPointer(tagged) == nil)
     }
 
-    @Test(.timeLimit(.minutes(1))) func `an unchecked conversion of the null address stops the process`() async {
+    @Test(.hang) func `an unchecked conversion of the null address stops the process`() async {
         await #expect(processExitsWith: .failure) {
             _ = unsafe UnsafeRawPointer(unchecked: Memory.Address(_unchecked: Ordinal(0)))
         }

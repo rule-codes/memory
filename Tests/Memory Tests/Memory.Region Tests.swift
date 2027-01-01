@@ -1,4 +1,5 @@
 import Memory
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 enum `Memory.Region Tests` {}
@@ -54,7 +55,7 @@ extension `Memory.Region Tests` {
             #expect(value == 42)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `allocation rejects capacities beyond the signed pointer extent`() async {
             await #expect(processExitsWith: .failure) {
                 let capacity = Memory.Address.Count(_unchecked: Cardinal(UInt(Int.max) + 1))
@@ -62,7 +63,7 @@ extension `Memory.Region Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `allocation rejects an alignment that no pointer distance reaches`() async {
             await #expect(processExitsWith: .failure) {
                 _ = Memory.Heap(byteCount: 1, alignment: try Memory.Alignment(Cardinal(UInt(1) << (UInt.bitWidth - 1))))

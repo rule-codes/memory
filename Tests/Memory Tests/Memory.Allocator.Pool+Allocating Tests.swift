@@ -1,4 +1,5 @@
 import Memory
+import Standard_Library_Extensions_Test_Support
 import Tagged
 import Testing
 
@@ -198,7 +199,7 @@ extension `Memory.Pool Tests`.Test {
         #expect(UInt(bitPattern: last) == 4096 + 6 << 60)
     }
 
-    @Test(.timeLimit(.minutes(1))) func `the slot past the last one has no pointer`() async throws {
+    @Test(.hang) func `the slot past the last one has no pointer`() async throws {
         await #expect(processExitsWith: .failure) {
             let pool = try `Memory.Pool Tests`.Test.pool()
             _ = unsafe pool.pointer(at: pool.capacity.map(Ordinal.init))

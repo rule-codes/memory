@@ -1,10 +1,11 @@
 import Memory
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 enum `Alignment rounding preserves fixed width contracts Tests` {}
 
 extension `Alignment rounding preserves fixed width contracts Tests` {
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `Alignment rounding preserves fixed width contracts` {
         @Test(arguments: Array(0..<8))
         func `every narrow signed and unsigned value follows mathematical rounding`(exponent: Int) throws {

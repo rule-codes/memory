@@ -64,6 +64,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/growth", branch: "main"),
         .package(url: "https://github.com/rule-codes/index", branch: "main"),
         .package(url: "https://github.com/rule-codes/ratio", branch: "main", traits: ["Difference"]),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -171,6 +172,7 @@ let package = Package(
                 .target(name: "Memory Test Support"),
                 .target(name: "Memory Foreign Test Support", condition: .when(traits: ["Foreign"])),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["Map"])),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ],
             path: "Tests/Memory Tests"
         ),

@@ -1,6 +1,7 @@
 #if Foreign
     import Memory
     import Memory_Foreign_Test_Support
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     extension Memory.Foreign {
@@ -120,7 +121,7 @@
     }
 
     extension Memory.Foreign.Test.Integration {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `non-Sendable Foreign crosses isolation as consuming sending and finalizes exactly once`()
             async
         {
