@@ -20,7 +20,7 @@ extension Memory {
             if let base = region.baseAddress {
                 unsafe self._base = Memory.Address(base)
             } else {
-                self._base = Memory.Address(_unchecked: Ordinal(1))
+                self._base = Memory.Address(1)
             }
             self._capacity = Extent(clamping: Memory.Address.Count(UInt(bitPattern: region.count)))
         }

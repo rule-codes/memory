@@ -40,7 +40,7 @@ import Testing
     }
 
     @Test func `the null address has no pointer`() {
-        let null = Memory.Address(_unchecked: Ordinal(0))
+        let null = Memory.Address(0)
         #expect(unsafe null.pointer == nil)
         #expect(unsafe UnsafeRawPointer(null) == nil)
         #expect(unsafe UnsafeMutableRawPointer(null) == nil)
@@ -51,13 +51,13 @@ import Testing
 
     @Test(.hang) func `an unchecked conversion of the null address stops the process`() async {
         await #expect(processExitsWith: .failure) {
-            _ = unsafe UnsafeRawPointer(unchecked: Memory.Address(_unchecked: Ordinal(0)))
+            _ = unsafe UnsafeRawPointer(unchecked: Memory.Address(0))
         }
         await #expect(processExitsWith: .failure) {
-            _ = unsafe UnsafeMutableRawPointer(unchecked: Memory.Address(_unchecked: Ordinal(0)))
+            _ = unsafe UnsafeMutableRawPointer(unchecked: Memory.Address(0))
         }
-        #expect(unsafe UnsafeRawPointer(unchecked: Memory.Address(_unchecked: Ordinal(1))) == UnsafeRawPointer(bitPattern: 1))
-        #expect(unsafe UnsafeMutableRawPointer(unchecked: Memory.Address(_unchecked: Ordinal(1))) == UnsafeMutableRawPointer(bitPattern: 1))
+        #expect(unsafe UnsafeRawPointer(unchecked: Memory.Address(1)) == UnsafeRawPointer(bitPattern: 1))
+        #expect(unsafe UnsafeMutableRawPointer(unchecked: Memory.Address(1)) == UnsafeMutableRawPointer(bitPattern: 1))
     }
 
     @Test func `a tagged address gives the pointer its address gives`() {

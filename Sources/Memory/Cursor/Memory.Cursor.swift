@@ -17,7 +17,7 @@
             @inlinable
             public init(_ base: consuming Base) {
                 self.base = base
-                self.position = Tagged<Base, Ordinal>(_unchecked: Ordinal(0))
+                self.position = Tagged<Base, Ordinal>(0)
             }
         }
     }

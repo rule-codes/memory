@@ -35,7 +35,7 @@
             #expect(bytes == [2, 3, 4, 5])
         }
 
-        @Test(arguments: [nil, Memory.Address(_unchecked: Ordinal(0))])
+        @Test(arguments: [nil, Memory.Address(0)])
         func `a mapping without memory shows no bytes`(base: Memory.Address?) {
             let map = Memory.Map(
                 region: base.map { Memory.Map.Region(base: $0, length: 8) },

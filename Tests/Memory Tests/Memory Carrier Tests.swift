@@ -41,7 +41,7 @@
 
             @Test
             func `alignment property operates on cardinal carriers`() {
-                let value = Count(Cardinal(UInt(10)))
+                let value = Count(Cardinal(10))
 
                 #expect(Memory.Alignment.`8`.align.up(value).underlying.rawValue == UInt(16))
                 #expect(Memory.Alignment.`8`.align.down(value).underlying.rawValue == UInt(8))

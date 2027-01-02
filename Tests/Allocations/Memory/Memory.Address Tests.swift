@@ -162,7 +162,7 @@
 
         @Test
         func `Int.init from a page size makes no allocation`() {
-            let size = Memory.Page.Size(_unchecked: Cardinal(UInt(4096)))
+            let size = Memory.Page.Size(_unchecked: Cardinal(4096))
             Self.record("Swift::Int.init(_: Memory.Page.Size)", expected: 0) {
                 Benchmark.consume(Int(size))
             }
@@ -170,7 +170,7 @@
 
         @Test
         func `Int.init from a capacity makes no allocation`() {
-            let capacity = Memory.Capacity(_unchecked: Cardinal(UInt(4096)))
+            let capacity = Memory.Capacity(_unchecked: Cardinal(4096))
             Self.record("Swift::Int.init(_: Memory.Capacity)", expected: 0) {
                 Benchmark.consume(Int(capacity))
             }
@@ -178,7 +178,7 @@
 
         @Test
         func `UInt64.init from a capacity makes no allocation`() {
-            let capacity = Memory.Capacity(_unchecked: Cardinal(UInt(4096)))
+            let capacity = Memory.Capacity(_unchecked: Cardinal(4096))
             Self.record("Swift::UInt64.init(_:)", expected: 0) {
                 Benchmark.consume(UInt64(capacity))
             }
@@ -186,7 +186,7 @@
 
         @Test
         func `Memory.Page.Size.alignment makes no allocation`() {
-            let size = Memory.Page.Size(_unchecked: Cardinal(UInt(4096)))
+            let size = Memory.Page.Size(_unchecked: Cardinal(4096))
             Self.record("Memory.Page.Size.alignment", expected: 0) {
                 do throws(Memory.Alignment.Error) {
                     Benchmark.consume(try size.alignment)
@@ -198,7 +198,7 @@
 
         @Test
         func `Memory.Shift.init from a bit count makes no allocation`() {
-            let count = Index<Bit>.Count(_unchecked: Cardinal(UInt(12)))
+            let count = Index<Bit>.Count(12)
             Self.record("Memory.Shift.init(_:)", expected: 0) {
                 do throws(Memory.Shift.Error) {
                     Benchmark.consume(try Memory.Shift(count))

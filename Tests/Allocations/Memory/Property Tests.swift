@@ -9,7 +9,7 @@
     extension Allocations {
         @Test
         func `Memory.Alignment.align.up(_:) makes no allocation`() {
-            let value = Counted(Cardinal(UInt(10)))
+            let value = Counted(Cardinal(10))
             Self.record("Property.up(_:)", expected: 0) {
                 Benchmark.consume(Memory.Alignment.`8`.align.up(value))
             }
@@ -17,7 +17,7 @@
 
         @Test
         func `Memory.Alignment.align.down(_:) makes no allocation`() {
-            let value = Counted(Cardinal(UInt(10)))
+            let value = Counted(Cardinal(10))
             Self.record("Property.down(_:)", expected: 0) {
                 Benchmark.consume(Memory.Alignment.`8`.align.down(value))
             }

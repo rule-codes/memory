@@ -27,7 +27,7 @@
 
             @Test
             func `byte paging preserves the largest unsigned count`() throws {
-                let capacity = try Policy.paged(.byte).capacity(from: .init(Cardinal(UInt.max)))
+                let capacity = try Policy.paged(.byte).capacity(from: .init(Cardinal.max))
                 #expect(capacity.underlying.rawValue == UInt.max)
             }
 
@@ -42,7 +42,7 @@
                     _ = try policy.capacity(from: .init(Cardinal(last + 1)))
                 }
                 #expect(throws: Policy.Error.overflow) {
-                    _ = try policy.capacity(from: .init(Cardinal(UInt.max)))
+                    _ = try policy.capacity(from: .init(Cardinal.max))
                 }
                 let next = try policy.capacity(from: .one)
                 #expect(next.underlying.rawValue == UInt(magnitude))

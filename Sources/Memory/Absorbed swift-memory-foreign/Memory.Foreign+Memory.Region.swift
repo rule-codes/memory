@@ -4,7 +4,7 @@
         @inlinable
         public var base: Memory.Address {
             guard let base = unsafe _region.baseAddress else {
-                return Memory.Address(_unchecked: Ordinal(1))
+                return Memory.Address(1)
             }
             return unsafe Memory.Address(base)
         }

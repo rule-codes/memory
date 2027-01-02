@@ -116,7 +116,7 @@
             @Test
             func `full width requests fail before pointer work or cursor mutation`() throws {
                 var arena = Memory.Allocator<OwnedSlice>.Arena(try OwnedSlice(offset: 0, length: 32))
-                let request = Memory.Address.Count(_unchecked: Cardinal(UInt.max))
+                let request = Memory.Address.Count(_unchecked: Cardinal.max)
                 #expect(
                     throws: Memory.Allocator<OwnedSlice>.Arena.Error.insufficientCapacity(
                         requested: request,
@@ -132,7 +132,7 @@
             func `a request that no count holds after the bytes in use is refused`() throws {
                 var arena = Memory.Allocator<OwnedSlice>.Arena(try OwnedSlice(offset: 0, length: 32))
                 _ = try arena.allocate(count: 1, alignment: .byte)
-                let request = Memory.Address.Count(_unchecked: Cardinal(UInt.max))
+                let request = Memory.Address.Count(_unchecked: Cardinal.max)
                 #expect(throws: Memory.Allocator<OwnedSlice>.Arena.Error.insufficientCapacity(requested: request, available: 0)) {
                     try arena.allocate(count: request, alignment: .byte)
                 }
@@ -197,8 +197,8 @@
             @Test
             func `offsets beyond the signed pointer range fail without narrowing`() {
                 let region = AddressMetadata(
-                    base: Memory.Address(_unchecked: Ordinal(1)),
-                    capacity: Memory.Address.Count(_unchecked: Cardinal(UInt.max))
+                    base: Memory.Address(1),
+                    capacity: Memory.Address.Count(_unchecked: Cardinal.max)
                 )
                 var arena = Memory.Allocator<AddressMetadata>.Arena(region)
                 let offset = Memory.Address.Count(_unchecked: Cardinal(UInt(Int.max) + 1))

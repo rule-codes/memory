@@ -160,7 +160,7 @@ extension `Memory.Pool Tests`.Test {
     static func refusal(base: UInt = 4096, capacity: UInt, slot: UInt, alignment: Memory.Alignment = .`8`) -> Memory.Pool.Error? {
         do throws(Memory.Pool.Error) {
             _ = try Memory.Allocator<Fixed>.Pool(
-                carving: Fixed(base: Memory.Address(_unchecked: Ordinal(base)), capacity: Memory.Address.Count(capacity)),
+                carving: Fixed(base: Memory.Address(base), capacity: Memory.Address.Count(capacity)),
                 slotSize: Memory.Address.Count(slot),
                 slotAlignment: alignment
             )
@@ -190,12 +190,12 @@ extension `Memory.Pool Tests`.Test {
 
     @Test func `the last slot of the largest backing has its address inside that backing`() throws {
         let pool = try Memory.Allocator<Fixed>.Pool(
-            carving: Fixed(base: Memory.Address(_unchecked: Ordinal(4096)), capacity: Memory.Address.Count(UInt(Int.max))),
+            carving: Fixed(base: Memory.Address(4096), capacity: Memory.Address.Count(UInt(Int.max))),
             slotSize: Memory.Address.Count(UInt(1) << 60),
             slotAlignment: .`8`
         )
         #expect(pool.capacity == 7)
-        let last = unsafe pool.pointer(at: Index<Memory.Pool.Slot>(_unchecked: Ordinal(6)))
+        let last = unsafe pool.pointer(at: Index<Memory.Pool.Slot>(6))
         #expect(UInt(bitPattern: last) == 4096 + 6 << 60)
     }
 
@@ -262,7 +262,7 @@ extension `Memory.Pool Tests`.Test {
     @Test func `an address outside the pool changes nothing when it is given back`() throws {
         var pool = try `Memory.Pool Tests`.Test.pool()
         let address = try pool.allocate(count: 24, alignment: .`8`)
-        pool.deallocate(Memory.Address(_unchecked: Ordinal(0)), count: 24, alignment: .`8`)
+        pool.deallocate(Memory.Address(0), count: 24, alignment: .`8`)
         pool.deallocate(Memory.Address(_unchecked: Ordinal(address.bitPattern + 1)), count: 24, alignment: .`8`)
         #expect(pool.allocated == .one)
     }
