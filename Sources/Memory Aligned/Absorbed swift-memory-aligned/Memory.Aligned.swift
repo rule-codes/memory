@@ -111,4 +111,59 @@
             }
         }
     }
+
+    extension Memory.Aligned {
+
+        @inlinable
+        public mutating func reserve(
+            minimum: Index<Byte>.Count
+        ) throws(Self.Error) {
+            guard minimum > count else { return }
+
+            try reallocate(
+                to: try growthCapacity(minimum: minimum),
+                preserving: true
+            )
+        }
+
+        @inlinable
+        public mutating func replace(
+            minimum: Index<Byte>.Count
+        ) throws(Self.Error) {
+            guard minimum > count else { return }
+
+            try reallocate(
+                to: try growthCapacity(minimum: minimum),
+                preserving: false
+            )
+        }
+
+        @usableFromInline
+        internal func growthCapacity(minimum: Index<Byte>.Count) throws(Self.Error) -> Index<Byte>.Count {
+            do throws(Growth.Policy<Byte>.Error) {
+                return Index<Byte>.Count.max(try growth.capacity(from: count), minimum)
+            } catch {
+                throw .growth(error)
+            }
+        }
+
+        @usableFromInline
+        internal mutating func reallocate(
+            to newCapacity: Index<Byte>.Count,
+            preserving: Bool
+        ) throws(Self.Error) {
+            let newRegion = try Memory.Aligned(
+                byteCount: newCapacity,
+                alignment: alignment,
+                growth: growth
+            )
+
+            if preserving {
+                let bytesToCopy = Int(clamping: Index<Byte>.Count.min(count, newCapacity).underlying)
+                unsafe newRegion.bytePointer.initialize(from: bytePointer, count: bytesToCopy)
+            }
+
+            self = newRegion
+        }
+    }
 #endif

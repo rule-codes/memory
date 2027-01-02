@@ -1,6 +1,6 @@
 [
   {
-    "place": "Sources/Memory Aligned/Absorbed swift-memory-aligned/Memory.Aligned+Growth.Growable.swift reallocate precondition",
+    "place": "Sources/Memory Aligned/Absorbed swift-memory-aligned/Memory.Aligned.swift reallocate precondition",
     "digest": "2f24812b39b8ac88-e1c8a8f5ebc703de",
     "claim": "safe",
     "reason": "bytesToCopy is not negative: it is at most count, and init(byteCount:alignment:growth:), the one writer of count, throws allocationFailed for a byteCount that does not fit in an Int.",
