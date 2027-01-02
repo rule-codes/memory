@@ -4,10 +4,14 @@ extension Memory.Pool {
 
     public enum Laws {
 
+        public struct Violation: Hashable, Sendable {
+            public let description: String
+        }
+
         public static func violations<P: Memory.Pooling & ~Copyable>(
             makePool: () -> P,
             expectedCapacity: Memory.Pool.Count
-        ) -> [String] {
+        ) -> [Violation] {
             var found: [String] = []
             var pool = makePool()
             let expected = Int(bitPattern: expectedCapacity)
@@ -94,7 +98,7 @@ extension Memory.Pool {
                 }
             }
 
-            return found
+            return found.map { Violation(description: $0) }
         }
     }
 }
